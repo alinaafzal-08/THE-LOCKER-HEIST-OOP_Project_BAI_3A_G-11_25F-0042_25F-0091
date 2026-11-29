@@ -42,6 +42,8 @@ Word 2: [ ] [ ] [ ] [ ] [ ] [ ] [ ] [ ]
     [1] Visit a Location
     [2] Interview a Person
     [3] View Scrabble Board
+    [4] Form a Word
+    [5] Accuse a Suspect
     [6] Quit to main menu
 
   Choice: 
@@ -77,6 +79,8 @@ Word 2: [S] [ ] [ ] [ ] [ ] [ ] [ ] [ ]
     [1] Visit a Location
     [2] Interview a Person
     [3] View Scrabble Board
+    [4] Form a Word
+    [5] Accuse a Suspect
     [6] Quit to main menu
 
   Choice: 
@@ -112,6 +116,8 @@ Word 2: [S] [P] [ ] [ ] [ ] [ ] [ ] [ ]
     [1] Visit a Location
     [2] Interview a Person
     [3] View Scrabble Board
+    [4] Form a Word
+    [5] Accuse a Suspect
     [6] Quit to main menu
 
   Choice: 
@@ -147,6 +153,8 @@ Word 2: [S] [P] [A] [ ] [ ] [ ] [ ] [ ]
     [1] Visit a Location
     [2] Interview a Person
     [3] View Scrabble Board
+    [4] Form a Word
+    [5] Accuse a Suspect
     [6] Quit to main menu
 
   Choice: 
@@ -182,6 +190,8 @@ Word 2: [S] [P] [A] [G] [ ] [ ] [ ] [ ]
     [1] Visit a Location
     [2] Interview a Person
     [3] View Scrabble Board
+    [4] Form a Word
+    [5] Accuse a Suspect
     [6] Quit to main menu
 
   Choice: 
@@ -217,6 +227,8 @@ Word 2: [S] [P] [A] [G] [H] [ ] [ ] [ ]
     [1] Visit a Location
     [2] Interview a Person
     [3] View Scrabble Board
+    [4] Form a Word
+    [5] Accuse a Suspect
     [6] Quit to main menu
 
   Choice: 
@@ -252,6 +264,8 @@ Word 2: [S] [P] [A] [G] [H] [E] [ ] [ ]
     [1] Visit a Location
     [2] Interview a Person
     [3] View Scrabble Board
+    [4] Form a Word
+    [5] Accuse a Suspect
     [6] Quit to main menu
 
   Choice: 
@@ -287,6 +301,8 @@ Word 2: [S] [P] [A] [G] [H] [E] [T] [ ]
     [1] Visit a Location
     [2] Interview a Person
     [3] View Scrabble Board
+    [4] Form a Word
+    [5] Accuse a Suspect
     [6] Quit to main menu
 
   Choice: 
@@ -322,6 +338,8 @@ Word 2: [S] [P] [A] [G] [H] [E] [T] [I] COMPLETE
     [1] Visit a Location
     [2] Interview a Person
     [3] View Scrabble Board
+    [4] Form a Word
+    [5] Accuse a Suspect
     [6] Quit to main menu
 
   Choice: 
@@ -356,6 +374,8 @@ Word 2: [S] [P] [A] [G] [H] [E] [T] [I] COMPLETE
     [1] Visit a Location
     [2] Interview a Person
     [3] View Scrabble Board
+    [4] Form a Word
+    [5] Accuse a Suspect
     [6] Quit to main menu
 
   Choice: 
@@ -390,6 +410,8 @@ Word 2: [S] [P] [A] [G] [H] [E] [T] [I] COMPLETE
     [1] Visit a Location
     [2] Interview a Person
     [3] View Scrabble Board
+    [4] Form a Word
+    [5] Accuse a Suspect
     [6] Quit to main menu
 
   Choice: 
@@ -424,6 +446,8 @@ Word 2: [S] [P] [A] [G] [H] [E] [T] [I] COMPLETE
     [1] Visit a Location
     [2] Interview a Person
     [3] View Scrabble Board
+    [4] Form a Word
+    [5] Accuse a Suspect
     [6] Quit to main menu
 
   Choice: 
@@ -458,6 +482,8 @@ Word 2: [S] [P] [A] [G] [H] [E] [T] [I] COMPLETE
     [1] Visit a Location
     [2] Interview a Person
     [3] View Scrabble Board
+    [4] Form a Word
+    [5] Accuse a Suspect
     [6] Quit to main menu
 
   Choice: 
@@ -492,6 +518,8 @@ Word 2: [S] [P] [A] [G] [H] [E] [T] [I] COMPLETE
     [1] Visit a Location
     [2] Interview a Person
     [3] View Scrabble Board
+    [4] Form a Word
+    [5] Accuse a Suspect
     [6] Quit to main menu
 
   Choice: 
@@ -526,6 +554,8 @@ Word 2: [S] [P] [A] [G] [H] [E] [T] [I] COMPLETE
     [1] Visit a Location
     [2] Interview a Person
     [3] View Scrabble Board
+    [4] Form a Word
+    [5] Accuse a Suspect
     [6] Quit to main menu
 
   Choice: 
@@ -560,6 +590,8 @@ Word 2: [S] [P] [A] [G] [H] [E] [T] [I] COMPLETE
     [1] Visit a Location
     [2] Interview a Person
     [3] View Scrabble Board
+    [4] Form a Word
+    [5] Accuse a Suspect
     [6] Quit to main menu
 
   Choice: 
@@ -593,6 +625,8 @@ Word 2: [S] [P] [A] [G] [H] [E] [T] [I] COMPLETE
     [1] Visit a Location
     [2] Interview a Person
     [3] View Scrabble Board
+    [4] Form a Word
+    [5] Accuse a Suspect
     [6] Quit to main menu
 
   Choice: 
@@ -626,6 +660,8 @@ Word 2: [S] [P] [A] [G] [H] [E] [T] [I] COMPLETE
     [1] Visit a Location
     [2] Interview a Person
     [3] View Scrabble Board
+    [4] Form a Word
+    [5] Accuse a Suspect
     [6] Quit to main menu
 
   Choice: 
@@ -659,6 +695,8 @@ Word 2: [S] [P] [A] [G] [H] [E] [T] [I] COMPLETE
     [1] Visit a Location
     [2] Interview a Person
     [3] View Scrabble Board
+    [4] Form a Word
+    [5] Accuse a Suspect
     [6] Quit to main menu
 
   Choice: 
@@ -692,6 +730,8 @@ Word 2: [S] [P] [A] [G] [H] [E] [T] [I] COMPLETE
     [1] Visit a Location
     [2] Interview a Person
     [3] View Scrabble Board
+    [4] Form a Word
+    [5] Accuse a Suspect
     [6] Quit to main menu
 
   Choice: 
@@ -725,6 +765,8 @@ Word 2: [S] [P] [A] [G] [H] [E] [T] [I] COMPLETE
     [1] Visit a Location
     [2] Interview a Person
     [3] View Scrabble Board
+    [4] Form a Word
+    [5] Accuse a Suspect
     [6] Quit to main menu
 
   Choice: 
@@ -758,6 +800,8 @@ Word 2: [S] [P] [A] [G] [H] [E] [T] [I] COMPLETE
     [1] Visit a Location
     [2] Interview a Person
     [3] View Scrabble Board
+    [4] Form a Word
+    [5] Accuse a Suspect
     [6] Quit to main menu
 
   Choice: 
@@ -791,6 +835,8 @@ Word 2: [S] [P] [A] [G] [H] [E] [T] [I] COMPLETE
     [1] Visit a Location
     [2] Interview a Person
     [3] View Scrabble Board
+    [4] Form a Word
+    [5] Accuse a Suspect
     [6] Quit to main menu
 
   Choice: 
@@ -824,6 +870,8 @@ Word 2: [S] [P] [A] [G] [H] [E] [T] [I] COMPLETE
     [1] Visit a Location
     [2] Interview a Person
     [3] View Scrabble Board
+    [4] Form a Word
+    [5] Accuse a Suspect
     [6] Quit to main menu
 
   Choice: 
@@ -857,6 +905,8 @@ Word 2: [S] [P] [A] [G] [H] [E] [T] [I] COMPLETE
     [1] Visit a Location
     [2] Interview a Person
     [3] View Scrabble Board
+    [4] Form a Word
+    [5] Accuse a Suspect
     [6] Quit to main menu
 
   Choice: 
@@ -879,7 +929,7 @@ Word 2: [S] [P] [A] [G] [H] [E] [T] [I] COMPLETE
 |  Alina LOSE!                                               |
 +============================================================+
 
-  Final credibility: 50 || Turns used: 25 || Culprit: Cook Mr.Enzo
+  Final credibility: 50 || Turns used: 25 || Culprit: Cook Mr. Enzo
 
   Press Enter to return to main menu...
 +============================================================+

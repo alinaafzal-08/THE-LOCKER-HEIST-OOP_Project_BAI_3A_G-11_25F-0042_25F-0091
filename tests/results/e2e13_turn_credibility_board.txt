@@ -42,6 +42,8 @@ Word 2: [ ] [ ] [ ] [ ] [ ] [ ] [ ] [ ]
     [1] Visit a Location
     [2] Interview a Person
     [3] View Scrabble Board
+    [4] Form a Word
+    [5] Accuse a Suspect
     [6] Quit to main menu
 
   Choice: 
@@ -64,6 +66,8 @@ Word 2: [ ] [ ] [ ] [ ] [ ] [ ] [ ] [ ]
     [1] Visit a Location
     [2] Interview a Person
     [3] View Scrabble Board
+    [4] Form a Word
+    [5] Accuse a Suspect
     [6] Quit to main menu
 
   Choice: 
@@ -98,6 +102,8 @@ Word 2: [ ] [ ] [ ] [ ] [ ] [ ] [ ] [ ]
     [1] Visit a Location
     [2] Interview a Person
     [3] View Scrabble Board
+    [4] Form a Word
+    [5] Accuse a Suspect
     [6] Quit to main menu
 
   Choice: 
@@ -120,6 +126,8 @@ Word 2: [ ] [ ] [ ] [ ] [ ] [ ] [ ] [ ]
     [1] Visit a Location
     [2] Interview a Person
     [3] View Scrabble Board
+    [4] Form a Word
+    [5] Accuse a Suspect
     [6] Quit to main menu
 
   Choice:   Quit to main menu? The game will be recorded as LOSE. (y/n): 
@@ -127,7 +135,7 @@ Word 2: [ ] [ ] [ ] [ ] [ ] [ ] [ ] [ ]
 |  Alina LOSE!                                               |
 +============================================================+
 
-  Final credibility: 100 || Turns used: 1 || Culprit: Cook Mr.Enzo
+  Final credibility: 100 || Turns used: 1 || Culprit: Cook Mr. Enzo
 
   Press Enter to return to main menu...
 +============================================================+

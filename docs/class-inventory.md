@@ -1,6 +1,6 @@
 # Class Inventory — The Locker Heist
 **Binding architecture contract.  Names, visibilities, and relationships here govern every commit.**
-Last updated: Commit 9 (Alina Afzal, 25F-0042).
+Last updated: Commit 10 (Samreen Kousar, 25F-0091).
 
 ---
 
@@ -60,29 +60,29 @@ GameException (protected: message, errorCode; virtual ~GameException(); getMessa
 
 ---
 
-## Character Hierarchy — Implemented in Commit 3 & Extended in Commit 8 (Module 3 & 9)
+## Character Hierarchy — Implemented in Commit 3 & Extended in Commit 8 & 10 (Module 3 & 9)
 
 ```
 Character  [abstract; private: characterName, characterRole, nationality, isCulprit, liveCount; friend GameEngine; friend operator<<; friend operator>>]
 │  pure virtual: display(std::ostream&) const
-│  virtual:      getMinimumCredibility(); hasClue(); getClue()
+│  virtual:      getMinimumCredibility(); hasClue(); getClue(); isSuspect() (default false)
 │  static:       getLiveCount()
 │  friend:       GameEngine (access to private fields, exercised in Commit 8 to set isCulprit)
 │  friend:       operator>> (direct assignment to private characterName)
 │  friend:       operator<< (polymorphic stream output via virtual display)
 │
-├── Victim             [minCred: 80; static const MIN_CREDIBILITY_INTERVIEW = 80; overrides hasClue (true), getClue (Word2), display]
-├── Detective          [credibility, turns, dynamic string* solvedWords[2], composed TileRack locationRack (cap 7) & characterRack (cap 8); deep copy ctor & op=; Malay default; minCred: 0]
-└── Suspect            [abstract; public Character; private: letterClueChar, boardPosChar, clueRowChar; hasClue (true), getClue]
-    ├── HouseHelp      [public Suspect; minCred: 0]
-    │   ├── Cook       [public HouseHelp; minCred: 0]
-    │   ├── Guard      [public HouseHelp; minCred: 0]
-    │   └── Servant    [public HouseHelp; minCred: 0]
-    ├── BusinessRelations  [virtual public Suspect; minCred: 0]
-    ├── CloseRelations     [virtual public Suspect; minCred: 0]
-    ├── Partner        [public BusinessRelations; partnerNumber (1 or 2); static const MIN_CREDIBILITY_INTERVIEW = 50; minCred: 50]
-    ├── PA             [public BusinessRelations, public CloseRelations; diamond resolved via virtual Suspect; static const MIN_CREDIBILITY_INTERVIEW = 35; minCred: 35]
-    └── Child          [public CloseRelations; static const DEFAULT_AGE=17; static const MIN_CREDIBILITY_INTERVIEW = 75; age validated 15-19; minCred: 75]
+├── Victim             [minCred: 80; static const MIN_CREDIBILITY_INTERVIEW = 80; overrides hasClue (true), getClue (Word2), display; inherits isSuspect() == false]
+├── Detective          [credibility, turns, dynamic string* solvedWords[2], composed TileRack locationRack (cap 7) & characterRack (cap 8); deep copy ctor & op=; Malay default; minCred: 0; inherits isSuspect() == false]
+└── Suspect            [abstract; public Character; private: letterClueChar, boardPosChar, clueRowChar; hasClue (true), getClue; overrides isSuspect() == true]
+    ├── HouseHelp      [public Suspect; minCred: 0; inherits isSuspect() == true]
+    │   ├── Cook       [public HouseHelp; minCred: 0; inherits isSuspect() == true]
+    │   ├── Guard      [public HouseHelp; minCred: 0; inherits isSuspect() == true]
+    │   └── Servant    [public HouseHelp; minCred: 0; inherits isSuspect() == true]
+    ├── BusinessRelations  [virtual public Suspect; minCred: 0; inherits isSuspect() == true]
+    ├── CloseRelations     [virtual public Suspect; minCred: 0; inherits isSuspect() == true]
+    ├── Partner        [public BusinessRelations; partnerNumber (1 or 2); static const MIN_CREDIBILITY_INTERVIEW = 50; minCred: 50; inherits isSuspect() == true]
+    ├── PA             [public BusinessRelations, public CloseRelations; diamond resolved via virtual Suspect; static const MIN_CREDIBILITY_INTERVIEW = 35; minCred: 35; inherits isSuspect() == true]
+    └── Child          [public CloseRelations; static const DEFAULT_AGE=17; static const MIN_CREDIBILITY_INTERVIEW = 75; age validated 15-19; minCred: 75; inherits isSuspect() == true]
 ```
 
 **CharacterFactory** — `static Character* create(const CharacterRecord& record, int culpritColumn);`
@@ -90,11 +90,11 @@ Sole polymorphic construction hub based on role strings; throws `InvalidInputExc
 
 ---
 
-## Game Engine & Architecture — Implemented in Commit 8 (Modules 2 & 12)
+## Game Engine & Architecture — Implemented in Commit 8 & Extended in Commit 9 & 10 (Modules 2, 12, 13, 14)
 
 ### `GameEngine` (Singleton Pattern)
 
-`GameEngine` controls the full game cycle: main menu navigation, round initialization, culprit selection, and the active investigation loop.
+`GameEngine` controls the full game cycle: main menu navigation, round initialization, culprit selection, location visits, character interviews, word formation, suspect accusations, and game-ending evaluations.
 
 - **Singleton Lifetime**: Private constructor and destructor; copy constructor and assignment operator deleted (`= delete`). Accessed globally via `GameEngine::getInstance()`. Cleanly destroyed via `GameEngine::destroyInstance()` before stack variables in `main()` are unwound.
 - **Relationships**:
@@ -112,12 +112,18 @@ Sole polymorphic construction hub based on role strings; throws `InvalidInputExc
   - `Clue doVisit(int locationNumber)`: Pure exploration logic without console I/O. First visit searches room, adds clue to detective rack, places tile on Scrabble board, consumes 1 turn. Repeat visit returns clue without re-placing and penalizes 1 turn and -5 credibility.
   - `Clue doInterview(int characterNumber)`: Pure interview logic. Polymorphically checks `getMinimumCredibility()`; if below requirement, penalizes 1 turn and -5 cred and throws `InterviewRestrictedException`. First interview collects clue, places tile on Scrabble, marks interviewed, consumes 1 turn. Repeat interview returns clue and applies wrong step.
   - `void applyWrongStep()`: Consumes 1 turn and applies magnitude of `wrongTurnPenalty` (-5 -> 5 points) to detective credibility.
-  - `bool evaluateEndConditions()`: Checks LOSE conditions (credibility <= 0 OR turns >= maxTurns) and invokes `finishGame(false)`.
-  - `void finishGame(bool won)`: Concludes round, prints result banner (`<Name> WIN!` or `<Name> LOSE!`), reveals culprit role and name, appends record to ScoreBoard, clears screen, and resets state to `GameState::Menu`.
+  - `void doFormWord(WordRow row, const std::string& typedWord)`: Pure word-solving logic (Module 14, Commit 10). Pre-checks: throws `InvalidInputException` if already solved; throws `WordIncompleteException` if row is incomplete (both 0 cost). Consumes 1 turn. Calls `scrabble.verifyWord`; on mismatch, deducts 10 credibility (`wrongWordPenalty`) and rethrows `InvalidWordException`. On success, records solved uppercase word in detective; when both rows are solved, merges racks into `combinedClue` and calls `printBothWordsSolvedMessage()`.
+  - `bool doAccuse(int suspectNumber)`: Pure accusation logic (Module 14, Commit 10). Validates suspect 1 to 7 via `isSuspect()` (throws `InvalidPositionException` if invalid). Consumes 1 turn. If accused is culprit, sets `state = GameState::Won` and returns true. If innocent, deducts 5 credibility (`wrongTurnPenalty`) and returns false.
+  - `Character* getSuspect(int suspectNumber) const`: Validates and returns pointer to suspect 1 to 7 in `cast[]` filtered by `isSuspect()`.
+  - `const TileRack& getCombinedClue() const`: Read-only getter for the merged clue rack.
+  - `void printBothWordsSolvedMessage()`: Prints formatted reveal text: `Both words solved: <W1> + <W2> = <Nationality> -> <Role> is Culprit!` followed by `Combined clue: <Text>`.
+  - `bool evaluateEndConditions()`: Evaluates WIN condition first (`state == GameState::Won`); calls `finishGame(true)` and returns true. If not won, evaluates LOSE condition (`credibility <= 0 || turnsUsed >= maxTurns`); calls `finishGame(false)` and returns true. Returns false if round continues. Ensures winning accusation on turn 25 awards a WIN over turn exhaustion (Rule D8).
+  - `void finishGame(bool won)`: Concludes round, prints result banner (`<Name> WIN!` or `<Name> LOSE!`), reveals culprit role and formatted person name, appends record to ScoreBoard, clears screen, and resets state to `GameState::Menu`.
   - `bool isCharacterInterviewed(int characterNumber) const`: Status accessor for character interview state.
+  - Interactive UI Handlers: `handleVisitLocation()`, `handleInterviewPerson()`, `handleFormWord()`, `handleAccuse()`, `runInGameLoop()` (full 6-option in-game menu).
   - `static std::string sanitiseName(const std::string& raw, char spaceReplacement)`: Validates length (1-20), rejects pipe '|' and control characters, replaces spaces with user-chosen character.
   - `static RulesConfig loadRulesOrDefaults(const std::string& path, bool& usedDefaults)`: Loads rules or safely falls back to defaults on file missing/corrupt.
-  - Getters: `getCulpritColumn()`, `getCharacter(i)`, `getScrabble()`, `getCottage()`, `getDetective()`, `getRules()`.
+  - Getters: `getCulpritColumn()`, `getCharacter(i)`, `getScrabble()`, `getCottage()`, `getDetective()`, `getRules()`, `getCombinedClue()`.
 
 ---
 

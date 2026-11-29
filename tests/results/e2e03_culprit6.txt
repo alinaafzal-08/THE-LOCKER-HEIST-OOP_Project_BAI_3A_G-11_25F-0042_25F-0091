@@ -42,6 +42,8 @@ Word 2: [ ] [ ] [ ] [ ] [ ] [ ] [ ] [ ]
     [1] Visit a Location
     [2] Interview a Person
     [3] View Scrabble Board
+    [4] Form a Word
+    [5] Accuse a Suspect
     [6] Quit to main menu
 
   Choice:   Quit to main menu? The game will be recorded as LOSE. (y/n): 
@@ -49,7 +51,7 @@ Word 2: [ ] [ ] [ ] [ ] [ ] [ ] [ ] [ ]
 |  DetectiveSamreen LOSE!                                    |
 +============================================================+
 
-  Final credibility: 100 || Turns used: 0 || Culprit: PA Mr.Jad
+  Final credibility: 100 || Turns used: 0 || Culprit: PA Mr. Jad
 
   Press Enter to return to main menu...
 +============================================================+

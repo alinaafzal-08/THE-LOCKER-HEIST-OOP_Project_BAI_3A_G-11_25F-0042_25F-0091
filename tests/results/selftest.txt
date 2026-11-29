@@ -488,7 +488,7 @@ Rack 2 (People): Rack: [A@1] [B@2] [C@3] [D@4] [E@5] [F@6] [G@7] [H@8]
 |  Alina_Tester LOSE!                                        |
 +============================================================+
 
-  Final credibility: 0 || Turns used: 24 || Culprit: Cook Mr.Enzo
+  Final credibility: 0 || Turns used: 24 || Culprit: Cook Mr. Enzo
 
   [PASS] ST-09: evaluateEndConditions() triggers LOSE when credibility reaches 0
 
@@ -503,7 +503,7 @@ Rack 2 (People): Rack: [A@1] [B@2] [C@3] [D@4] [E@5] [F@6] [G@7] [H@8]
 |  Alina_Tester LOSE!                                        |
 +============================================================+
 
-  Final credibility: 100 || Turns used: 25 || Culprit: Cook Mr.Enzo
+  Final credibility: 100 || Turns used: 25 || Culprit: Cook Mr. Enzo
 
   [PASS] ST-09: evaluateEndConditions() triggers LOSE when turns used reach maxTurns (25)
 
@@ -515,5 +515,149 @@ Rack 2 (People): Rack: [A@1] [B@2] [C@3] [D@4] [E@5] [F@6] [G@7] [H@8]
   [PASS] ST-09: finishGame recorded valid LOSE row to scoreboard
 ----------------------------------------
   Result: 32 passed, 0 failed.
+========================================
+
+
+========================================
+  ST-10  Module 14 Solving & Accusation Self-Test
+========================================
+
+--- Part 1: Polymorphic isSuspect() Query ---
+  [PASS] ST-10: Victim::isSuspect() returns false polymorphically
+  [PASS] ST-10: Detective::isSuspect() returns false polymorphically
+  [PASS] ST-10: Cook::isSuspect() returns true polymorphically
+  [PASS] ST-10: Guard::isSuspect() returns true polymorphically
+  [PASS] ST-10: Servant::isSuspect() returns true polymorphically
+  [PASS] ST-10: Child::isSuspect() returns true polymorphically
+  [PASS] ST-10: Partner 1::isSuspect() returns true polymorphically
+  [PASS] ST-10: Partner 2::isSuspect() returns true polymorphically
+  [PASS] ST-10: PA::isSuspect() returns true polymorphically
+
+--- Part 2: Suspect Range Validation & getSuspect() ---
+
++============================================================+
+|   A culprit has been secretly chosen. The game begins!     |
++============================================================+
+
+  [PASS] ST-10: getSuspect(0) throws InvalidPositionException
+  [PASS] ST-10: getSuspect(8) throws InvalidPositionException
+  [PASS] ST-10: getSuspect(1) returns Cook suspect
+  [PASS] ST-10: getSuspect(7) returns PA suspect
+
+--- Part 3: Word Formation (doFormWord) Mechanics ---
+  [PASS] ST-10: doFormWord on incomplete row throws WordIncompleteException
+  [PASS] ST-10: Incomplete row attempt consumes 0 turns, 0 credibility, row stays unsolved
+  [PASS] ST-10: All 7 location clues placed, Word 1 row is complete
+  [PASS] ST-10: doFormWord with incorrect word throws InvalidWordException
+  [PASS] ST-10: Incorrect word consumes exactly 1 turn
+  [PASS] ST-10: Incorrect word deducts exactly 10 credibility points
+  [PASS] ST-10: Row remains unsolved after incorrect guess
+  [PASS] ST-10: doFormWord accepts lowercase valid word ('alfredo')
+  [PASS] ST-10: Correct word formation consumes exactly 1 turn
+  [PASS] ST-10: Correct word formation applies no credibility penalty
+  [PASS] ST-10: Word 1 is marked solved
+  [PASS] ST-10: Solved word stored in uppercase ('ALFREDO')
+  [PASS] ST-10: doFormWord on already-solved row throws InvalidInputException
+  [PASS] ST-10: Already-solved row attempt consumes 0 turns, 0 credibility
+
+--- Part 4: Combined Clue & Reveal Across All 7 Culprits ---
+
++============================================================+
+|   A culprit has been secretly chosen. The game begins!     |
++============================================================+
+
+
+  Both words solved: ALFREDO + SPAGHETI = Italian -> Cook is Culprit!
+  Combined clue: ALFREDO SPAGHETI
+
+
++============================================================+
+|   A culprit has been secretly chosen. The game begins!     |
++============================================================+
+
+
+  Both words solved: GERMANS + SHEPHERD = German -> Guard is Culprit!
+  Combined clue: GERMANS SHEPHERD
+
+
++============================================================+
+|   A culprit has been secretly chosen. The game begins!     |
++============================================================+
+
+
+  Both words solved: LOOTERS + HERITAGE = British -> Servant is Culprit!
+  Combined clue: LOOTERS HERITAGE
+
+
++============================================================+
+|   A culprit has been secretly chosen. The game begins!     |
++============================================================+
+
+
+  Both words solved: TRIDENT + SUNBLOOM = Ukrainian -> Partner 1 is Culprit!
+  Combined clue: TRIDENT SUNBLOOM
+
+
++============================================================+
+|   A culprit has been secretly chosen. The game begins!     |
++============================================================+
+
+
+  Both words solved: MIKHAIL + RASPUTIN = Russian -> Partner 2 is Culprit!
+  Combined clue: MIKHAIL RASPUTIN
+
+
++============================================================+
+|   A culprit has been secretly chosen. The game begins!     |
++============================================================+
+
+
+  Both words solved: PHARAOH + PYRAMIDS = Egyptian -> PA is Culprit!
+  Combined clue: PHARAOH PYRAMIDS
+
+
++============================================================+
+|   A culprit has been secretly chosen. The game begins!     |
++============================================================+
+
+
+  Both words solved: RENOIRS + BURGLARY = French -> Child is Culprit!
+  Combined clue: RENOIRS BURGLARY
+
+  [PASS] ST-10: Both words solved merges racks into exact combinedClue for all 7 culprits
+
+--- Part 5: Accusation (doAccuse) Mechanics ---
+
++============================================================+
+|   A culprit has been secretly chosen. The game begins!     |
++============================================================+
+
+  [PASS] ST-10: doAccuse with index out of range throws InvalidPositionException
+  [PASS] ST-10: doAccuse on innocent suspect returns false
+  [PASS] ST-10: Wrong accusation consumes exactly 1 turn
+  [PASS] ST-10: Wrong accusation deducts exactly 5 credibility points
+  [PASS] ST-10: doAccuse on culprit suspect returns true
+  [PASS] ST-10: Correct accusation consumes exactly 1 turn
+
+--- Part 6: WIN Priority Over LOSE on Turn 25 ---
+
++============================================================+
+|   A culprit has been secretly chosen. The game begins!     |
++============================================================+
+
+  [PASS] ST-10: Detective advanced to turn 24
+  [PASS] ST-10: Accusation on turn 25 succeeds
+  [PASS] ST-10: Turns used reached maxTurns (25)
+
++============================================================+
+|  Turn25_Winner WIN!                                        |
++============================================================+
+
+  Final credibility: 100 || Turns used: 25 || Culprit: Cook Mr. Enzo
+
+  [PASS] ST-10: evaluateEndConditions() terminates game on turn 25 WIN
+  [PASS] ST-10: WIN precedence over LOSE verified in scoreboard record for turn 25
+----------------------------------------
+  Result: 39 passed, 0 failed.
 ========================================
 

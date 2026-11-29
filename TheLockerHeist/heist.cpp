@@ -1389,6 +1389,11 @@ int Character::getMinimumCredibility() const
     return 0;
 }
 
+bool Character::isSuspect() const
+{
+    return false;
+}
+
 bool Character::hasClue() const
 {
     return false;
@@ -1655,6 +1660,11 @@ Clue Suspect::getClue() const
     c.cluePosition = boardPosChar;
     c.clueRow      = clueRowChar;
     return c;
+}
+
+bool Suspect::isSuspect() const
+{
+    return true;
 }
 
 
@@ -3959,17 +3969,19 @@ void GameEngine::runInGameLoop()
         std::cout << "\n  Scrabble Board:\n";
         scrabble.display(std::cout);
 
-        // Show available options in Commit 9
+        // Show available options in Commit 10
         std::cout << "\n  What would you like to do?\n";
         std::cout << "    [1] Visit a Location\n";
         std::cout << "    [2] Interview a Person\n";
         std::cout << "    [3] View Scrabble Board\n";
+        std::cout << "    [4] Form a Word\n";
+        std::cout << "    [5] Accuse a Suspect\n";
         std::cout << "    [6] Quit to main menu\n";
 
         int choice = 0;
         try
         {
-            choice = ConsoleUtils::readIntInRange("\n  Choice: ", 1, 9);
+            choice = ConsoleUtils::readIntInRange("\n  Choice: ", 1, 6);
         }
         catch (const InvalidInputException& ex)
         {
@@ -3995,6 +4007,14 @@ void GameEngine::runInGameLoop()
                 scrabble.display(std::cout);
                 break;
 
+            case 4:
+                handleFormWord();
+                break;
+
+            case 5:
+                handleAccuse();
+                break;
+
             case 6:
             {
                 bool confirmed = ConsoleUtils::readYesNo("  Quit to main menu? The game will be recorded as LOSE.");
@@ -4006,7 +4026,7 @@ void GameEngine::runInGameLoop()
             }
 
             default:
-                std::cout << "  That option is not available yet. Use [1], [2], [3], or [6].\n";
+                std::cout << "  That option is not available. Use [1] to [6].\n";
                 break;
         }
     }
@@ -4159,6 +4179,11 @@ Detective& GameEngine::getDetective()
     return detective;
 }
 
+const TileRack& GameEngine::getCombinedClue() const
+{
+    return combinedClue;
+}
+
 
 // ============================================================
 // EXPLORATION & GAMEPLAY METHODS (Commit 9, Modules 13 & 14)
@@ -4245,10 +4270,20 @@ void GameEngine::applyWrongStep()
 }
 
 // evaluateEndConditions() inspects whether the round has concluded.
-// In Commit 9, checks LOSE condition: credibility reaches 0 OR turns used reach rules.maxTurns.
-// If lost, invokes finishGame(false) and returns true; otherwise returns false.
+// Checks WIN condition FIRST (state == GameState::Won).
+// A correct accusation made on the final allowed turn (e.g. turn 25) awards a WIN
+// rather than triggering a LOSE from turn exhaustion.
+// If WIN, invokes finishGame(true) and returns true.
+// Next, checks LOSE conditions: credibility reaches 0 OR turns used reach rules.maxTurns.
+// If lost, invokes finishGame(false) and returns true.
+// Otherwise returns false (investigation continues).
 bool GameEngine::evaluateEndConditions()
 {
+    if (state == GameState::Won)
+    {
+        finishGame(true);
+        return true;
+    }
     if (detective.getCredibility() <= 0 || detective.getTurnsUsed() >= rules.maxTurns)
     {
         finishGame(false);
@@ -4274,7 +4309,7 @@ void GameEngine::finishGame(bool won)
     {
         if (cast[i] != nullptr && cast[i]->getIsCulprit())
         {
-            culpritName = cast[i]->getName();
+            culpritName = StringUtils::formatPersonName(cast[i]->getName());
             break;
         }
     }
@@ -4464,6 +4499,277 @@ void GameEngine::handleInterviewPerson()
         }
 
         // Return to game menu and check end conditions
+        evaluateEndConditions();
+        return;
+    }
+}
+
+
+// ============================================================
+// SOLVING & ACCUSATION METHODS (Commit 10, Module 14)
+// ============================================================
+
+// getSuspect() returns a pointer to the suspect with 1-based index (1 to 7)
+// among cast members where isSuspect() is true. Throws InvalidPositionException if out of range.
+Character* GameEngine::getSuspect(int suspectNumber) const
+{
+    if (suspectNumber < 1 || suspectNumber > DataLoader::ROLE_COUNT)
+    {
+        throw InvalidPositionException(suspectNumber, DataLoader::ROLE_COUNT);
+    }
+
+    int count = 0;
+    for (int i = 0; i < CAST_SIZE; ++i)
+    {
+        if (cast[i] != nullptr && cast[i]->isSuspect())
+        {
+            ++count;
+            if (count == suspectNumber)
+            {
+                return cast[i];
+            }
+        }
+    }
+    throw InvalidPositionException(suspectNumber, DataLoader::ROLE_COUNT);
+}
+
+// doFormWord() attempts to solve a word row (Word1 or Word2).
+// Pre-conditions (checked before consuming a turn):
+//   1. Throws InvalidInputException if the row is already solved.
+//   2. Throws WordIncompleteException if all letters for the row are not placed on the Scrabble board.
+// Both pre-checks cost 0 turns and 0 penalty.
+// Once pre-conditions pass, consumes 1 turn (detective.addTurn()).
+// Calls scrabble.verifyWord(row, typedWord). If InvalidWordException is thrown:
+//   Deducts wrongWordPenalty (10 points) from credibility and rethrows.
+// On success:
+//   Records solved word in uppercase in detective.
+//   If both rows are now solved:
+//     Merges clue racks into combinedClue via operator+
+//     Calls printBothWordsSolvedMessage() to display the reveal.
+void GameEngine::doFormWord(WordRow row, const std::string& typedWord)
+{
+    if (detective.isRowSolved(row))
+    {
+        throw InvalidInputException("Word row is already solved.");
+    }
+
+    if (!scrabble.isRowComplete(row))
+    {
+        std::string rowName = (row == WordRow::Word1) ? "Word 1" : "Word 2";
+        throw WordIncompleteException(rowName);
+    }
+
+    detective.addTurn();
+
+    try
+    {
+        scrabble.verifyWord(row, typedWord);
+    }
+    catch (const InvalidWordException&)
+    {
+        int penalty = (rules.wrongWordPenalty < 0) ? -rules.wrongWordPenalty : rules.wrongWordPenalty;
+        detective.reduceCredibility(penalty);
+        throw;
+    }
+
+    detective.setSolvedWord(row, StringUtils::toUpperCase(typedWord));
+
+    if (detective.areBothSolved())
+    {
+        combinedClue = detective.getRack(WordRow::Word1) + detective.getRack(WordRow::Word2);
+        printBothWordsSolvedMessage();
+    }
+}
+
+// doAccuse() formally accuses suspect 1 to 7.
+// Validates suspectNumber using getSuspect() (throws InvalidPositionException if invalid).
+// Consumes 1 turn (detective.addTurn()).
+// If accused is culprit (accused->getIsCulprit() == true):
+//   Sets state = GameState::Won and returns true.
+// If accused is innocent:
+//   Deducts wrongTurnPenalty (5 points) from credibility and returns false.
+bool GameEngine::doAccuse(int suspectNumber)
+{
+    Character* accused = getSuspect(suspectNumber);
+
+    detective.addTurn();
+
+    if (accused->getIsCulprit())
+    {
+        state = GameState::Won;
+        return true;
+    }
+    else
+    {
+        int penalty = (rules.wrongTurnPenalty < 0) ? -rules.wrongTurnPenalty : rules.wrongTurnPenalty;
+        detective.reduceCredibility(penalty);
+        return false;
+    }
+}
+
+// printBothWordsSolvedMessage() outputs formatted reveal text when both words are solved.
+// Format:
+//   Both words solved: <W1> + <W2> = <Nationality> -> <Role> is Culprit!
+//   Combined clue: <Text>
+void GameEngine::printBothWordsSolvedMessage()
+{
+    std::string w1 = detective.getSolvedWord(WordRow::Word1);
+    std::string w2 = detective.getSolvedWord(WordRow::Word2);
+
+    std::string culpritNat = "";
+    std::string culpritRole = "";
+
+    for (int i = 0; i < CAST_SIZE; ++i)
+    {
+        if (cast[i] != nullptr && cast[i]->getIsCulprit())
+        {
+            culpritNat = cast[i]->getNationality();
+            culpritRole = cast[i]->getRole();
+            break;
+        }
+    }
+
+    std::cout << "\n";
+    std::cout << "  Both words solved: " << w1 << " + " << w2 << " = "
+              << culpritNat << " -> " << culpritRole << " is Culprit!\n";
+    std::cout << "  Combined clue: " << combinedClue.getClueText() << "\n\n";
+}
+
+// handleFormWord() displays the interactive word-solving interface.
+// Shows Scrabble board and solved status of each row.
+// Prompts user to select row (1 or 2, 0 to cancel).
+// Validates row completion and solved status with user-friendly messages.
+// Prompts for word guess, calls doFormWord(), catches and displays results,
+// and evaluates end conditions.
+void GameEngine::handleFormWord()
+{
+    while (state == GameState::Playing && !ConsoleUtils::isInputClosed())
+    {
+        std::cout << "\n";
+        std::cout << "+============================================================+\n";
+        std::cout << "|                       FORM A WORD                          |\n";
+        std::cout << "+============================================================+\n";
+        std::cout << "  Current Scrabble Board:\n";
+        scrabble.display(std::cout);
+        std::cout << "\n";
+        std::cout << "  Word 1 Status: "
+                  << (detective.isRowSolved(WordRow::Word1) ? ("SOLVED (" + detective.getSolvedWord(WordRow::Word1) + ")") : "Unsolved") << "\n";
+        std::cout << "  Word 2 Status: "
+                  << (detective.isRowSolved(WordRow::Word2) ? ("SOLVED (" + detective.getSolvedWord(WordRow::Word2) + ")") : "Unsolved") << "\n";
+        std::cout << "\n";
+        std::cout << "  [1] Form Word 1 (Location word - 7 letters)\n";
+        std::cout << "  [2] Form Word 2 (Characters word - 8 letters)\n";
+        std::cout << "  [0] Back to game menu\n";
+
+        int rowChoice = ConsoleUtils::readIntInRange("\n  Select a word row to form (0, 1, 2): ", 0, 2);
+        if (ConsoleUtils::isInputClosed() || rowChoice == 0)
+        {
+            return;
+        }
+
+        WordRow row = (rowChoice == 1) ? WordRow::Word1 : WordRow::Word2;
+        std::string rowLabel = (rowChoice == 1) ? "Word 1" : "Word 2";
+
+        if (detective.isRowSolved(row))
+        {
+            std::cout << "\n  [" << rowLabel << " is already solved!] You have already solved this word as \""
+                      << detective.getSolvedWord(row) << "\".\n";
+            return;
+        }
+
+        if (!scrabble.isRowComplete(row))
+        {
+            std::cout << "\n  [Word Incomplete] " << rowLabel << " is not complete yet! Collect all letters first.\n";
+            return;
+        }
+
+        std::string typedWord = ConsoleUtils::readLine("  Enter your word guess for " + rowLabel + ": ");
+        if (ConsoleUtils::isInputClosed())
+        {
+            return;
+        }
+
+        std::string trimmed = StringUtils::trim(typedWord);
+        if (trimmed.empty())
+        {
+            std::cout << "  Input cannot be empty.\n";
+            return;
+        }
+
+        try
+        {
+            doFormWord(row, trimmed);
+            std::cout << "\n  CORRECT! " << rowLabel << " has been solved as \""
+                      << detective.getSolvedWord(row) << "\"!\n";
+        }
+        catch (const InvalidWordException& ex)
+        {
+            std::cout << "\n  INCORRECT! " << ex.getMessage() << " (" << rules.wrongWordPenalty
+                      << " credibility, 1 turn)\n";
+        }
+        catch (const GameException& ex)
+        {
+            std::cout << "\n  [Error] " << ex.getMessage() << "\n";
+        }
+
+        evaluateEndConditions();
+        return;
+    }
+}
+
+// handleAccuse() displays the interactive accusation interface.
+// Lists all 7 suspects with role and nationality.
+// Prompts player to select suspect (1 to 7, 0 to cancel), confirms choice,
+// calls doAccuse(), and evaluates end conditions.
+void GameEngine::handleAccuse()
+{
+    while (state == GameState::Playing && !ConsoleUtils::isInputClosed())
+    {
+        std::cout << "\n";
+        std::cout << "+============================================================+\n";
+        std::cout << "|                     ACCUSE A SUSPECT                       |\n";
+        std::cout << "+============================================================+\n";
+        int sNum = 1;
+        for (int i = 0; i < CAST_SIZE; ++i)
+        {
+            if (cast[i] != nullptr && cast[i]->isSuspect())
+            {
+                std::cout << "  [" << sNum << "] " << StringUtils::formatPersonName(cast[i]->getName())
+                          << " (" << cast[i]->getRole() << ") - " << cast[i]->getNationality() << "\n";
+                ++sNum;
+            }
+        }
+        std::cout << "  [0] Back to game menu\n";
+
+        int choice = ConsoleUtils::readIntInRange("\n  Select suspect to accuse (0 to 7): ", 0, DataLoader::ROLE_COUNT);
+        if (ConsoleUtils::isInputClosed() || choice == 0)
+        {
+            return;
+        }
+
+        Character* chosen = getSuspect(choice);
+        std::string personName = StringUtils::formatPersonName(chosen->getName());
+        bool confirm = ConsoleUtils::readYesNo("  Are you sure you want to accuse " + personName + "?");
+        if (ConsoleUtils::isInputClosed())
+        {
+            return;
+        }
+        if (!confirm)
+        {
+            continue;
+        }
+
+        bool won = doAccuse(choice);
+        if (won)
+        {
+            std::cout << "\n  CORRECT! " << personName << " is indeed the culprit!\n";
+        }
+        else
+        {
+            std::cout << "\n  WRONG! " << personName << " is innocent! (" << rules.wrongTurnPenalty
+                      << " credibility, 1 turn)\n";
+        }
+
         evaluateEndConditions();
         return;
     }

@@ -60,8 +60,8 @@ This script:
 ```powershell
 # From inside the TheLockerHeist folder:
 cd TheLockerHeist
-..\x64\Debug\heist.exe               # starts interactive GameEngine main menu (Commit 8)
-..\x64\Debug\heist.exe --selftest    # executes ST-01 through ST-08 self-tests
+..\x64\Debug\heist.exe               # starts interactive GameEngine main menu
+..\x64\Debug\heist.exe --selftest    # executes ST-01 through ST-10 self-tests
 ..\x64\Debug\heist.exe --culprit 1   # runs game forcing Cook (column 1) as culprit
 ```
 
@@ -96,6 +96,7 @@ The-Locker-Heist-OOP-Project\
 │
 └── tests\
     ├── verify_data_files.ps1           # validates all data files
+    ├── gen_inputs.ps1                  # generates automated winning input scripts
     ├── run_tests.ps1                   # builds + runs all tests
     ├── inputs\                         # automated E2E stdin test scripts
     │   ├── e2e01_menu.txt
@@ -105,6 +106,9 @@ The-Locker-Heist-OOP-Project\
     │   ├── e2e05_interview.txt
     │   ├── e2e06_credibility_restrictions.txt
     │   ├── e2e07_collection_display.txt
+    │   ├── e2e08_word_formation.txt
+    │   ├── e2e09_win_culprit1.txt … culprit7.txt
+    │   ├── e2e10_wrong_then_correct_accuse.txt
     │   ├── e2e11_lose_credibility.txt
     │   ├── e2e12_lose_turns.txt
     │   ├── e2e13_turn_credibility_board.txt
@@ -157,11 +161,12 @@ generated code. The team is fully responsible for the final submission.
 | **ST-07** | Module 6 & 11 (ScoreBoard persistence & ASCII table, equality operators, TileRack::operator+ with selection sort & clue text, friend stream operators) | 41 / 41 PASS |
 | **ST-08** | Module 2 & 12 (GameEngine Singleton, forced culprit setup 1-7, cast construction, Cottage & Scrabble target synchronization, sanitiseName, loadRulesOrDefaults) | 77 / 77 PASS |
 | **ST-09** | Module 13 & 14 (Exploration, Location Visits, Suspect Interviews, Polymorphic Minimum Credibility Thresholds, Turn & Credibility Penalties, LOSE Conditions) | 32 / 32 PASS |
-| **E2E Tests** | Automated end-to-end flow tests (E2E-01 to E2E-07, E2E-11 to E2E-14, E2E-18, EOF handling, CLI validation) | 20 / 20 PASS |
+| **ST-10** | Module 14 (Word Formation, Lowercase Verification, Suspect Accusations, Clue Rack Merging Across All 7 Culprits, WIN Condition Precedence on Turn 25, Polymorphic isSuspect Query) | 39 / 39 PASS |
+| **E2E Tests** | Automated end-to-end flow tests (E2E-01 to E2E-14, E2E-18, EOF handling, CLI validation) | 29 / 29 PASS |
 
 ---
 
 ## Known Limitations
 
 - Visual Studio MSVC is not yet installed on this workstation environment; automated tests run through `g++` (C++17) during local testing, producing identical standard-compliant behavior.
-- Word solving ([4] Form a Word) and formal accusations ([5] Accuse Culprit / WIN condition) arrive in Commit 10. Commit 9 delivers location visits, suspect interviews with credibility thresholds, turn counting, credibility penalties, and game-over LOSE handling.
+- Core gameplay, exploration, clue collection, word formation, accusations, WIN and LOSE conditions are fully implemented. The final two commits focus on polishing, enhanced visuals/UX, and end-of-project documentation.

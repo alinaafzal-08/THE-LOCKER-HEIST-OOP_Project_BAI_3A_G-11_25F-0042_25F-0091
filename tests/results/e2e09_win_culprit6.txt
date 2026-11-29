@@ -1,0 +1,709 @@
+﻿
++============================================================+
+|              THE LOCKER HEIST                              |
++============================================================+
+
+  A priceless artefact has been stolen from the mansion of
+  Mr. Leonardo. Seven suspects live under the same roof.
+  Only one of them is the culprit -- and you must find out who.
+
+
++============================================================+
+|                      MAIN MENU                             |
++============================================================+
+    [1] New Game
+    [2] View Leaderboard
+    [3] About
+    [4] Rules
+    [5] Exit
+
+  Choice: 
++============================================================+
+|                      NEW GAME                              |
++============================================================+
+  Enter your detective name: 
++============================================================+
+|   A culprit has been secretly chosen. The game begins!     |
++============================================================+
+
+
+--- TURN 1 ---
+------------------------------------------------------------
+  Credibility: 100  |  Turns used: 0
+------------------------------------------------------------
+Rack 1 (Locations): Rack: (empty)
+Rack 2 (People): Rack: (empty)
+
+  Scrabble Board:
+Word 1: [ ] [ ] [ ] [ ] [ ] [ ] [ ] 
+Word 2: [ ] [ ] [ ] [ ] [ ] [ ] [ ] [ ] 
+
+  What would you like to do?
+    [1] Visit a Location
+    [2] Interview a Person
+    [3] View Scrabble Board
+    [4] Form a Word
+    [5] Accuse a Suspect
+    [6] Quit to main menu
+
+  Choice: 
++============================================================+
+|                   COTTAGE LOCATIONS                        |
++============================================================+
+[1] Bedroom 1 - NOT Searched
+[2] Bedroom 2 - NOT Searched
+[3] Study Room - NOT Searched
+[4] Garden - NOT Searched
+[5] Kitchen - NOT Searched
+[6] Dining Room - NOT Searched
+[7] Living Room - NOT Searched
+  [0] Back to game menu
+
+  Select a location to visit (0 to 7):   You have NOT searched Bedroom 1 yet. Search? (y/n): 
+  Letter P collected at position 1 of Word 1.
+  Letter has been placed.
+
+--- TURN 2 ---
+------------------------------------------------------------
+  Credibility: 100  |  Turns used: 1
+------------------------------------------------------------
+Rack 1 (Locations): Rack: [P@1] 
+Rack 2 (People): Rack: (empty)
+
+  Scrabble Board:
+Word 1: [P] [ ] [ ] [ ] [ ] [ ] [ ] 
+Word 2: [ ] [ ] [ ] [ ] [ ] [ ] [ ] [ ] 
+
+  What would you like to do?
+    [1] Visit a Location
+    [2] Interview a Person
+    [3] View Scrabble Board
+    [4] Form a Word
+    [5] Accuse a Suspect
+    [6] Quit to main menu
+
+  Choice: 
++============================================================+
+|                   COTTAGE LOCATIONS                        |
++============================================================+
+[1] Bedroom 1 - Searched
+[2] Bedroom 2 - NOT Searched
+[3] Study Room - NOT Searched
+[4] Garden - NOT Searched
+[5] Kitchen - NOT Searched
+[6] Dining Room - NOT Searched
+[7] Living Room - NOT Searched
+  [0] Back to game menu
+
+  Select a location to visit (0 to 7):   You have NOT searched Bedroom 2 yet. Search? (y/n): 
+  Letter H collected at position 2 of Word 1.
+  Letter has been placed.
+
+--- TURN 3 ---
+------------------------------------------------------------
+  Credibility: 100  |  Turns used: 2
+------------------------------------------------------------
+Rack 1 (Locations): Rack: [P@1] [H@2] 
+Rack 2 (People): Rack: (empty)
+
+  Scrabble Board:
+Word 1: [P] [H] [ ] [ ] [ ] [ ] [ ] 
+Word 2: [ ] [ ] [ ] [ ] [ ] [ ] [ ] [ ] 
+
+  What would you like to do?
+    [1] Visit a Location
+    [2] Interview a Person
+    [3] View Scrabble Board
+    [4] Form a Word
+    [5] Accuse a Suspect
+    [6] Quit to main menu
+
+  Choice: 
++============================================================+
+|                   COTTAGE LOCATIONS                        |
++============================================================+
+[1] Bedroom 1 - Searched
+[2] Bedroom 2 - Searched
+[3] Study Room - NOT Searched
+[4] Garden - NOT Searched
+[5] Kitchen - NOT Searched
+[6] Dining Room - NOT Searched
+[7] Living Room - NOT Searched
+  [0] Back to game menu
+
+  Select a location to visit (0 to 7):   You have NOT searched Study Room yet. Search? (y/n): 
+  Letter A collected at position 3 of Word 1.
+  Letter has been placed.
+
+--- TURN 4 ---
+------------------------------------------------------------
+  Credibility: 100  |  Turns used: 3
+------------------------------------------------------------
+Rack 1 (Locations): Rack: [P@1] [H@2] [A@3] 
+Rack 2 (People): Rack: (empty)
+
+  Scrabble Board:
+Word 1: [P] [H] [A] [ ] [ ] [ ] [ ] 
+Word 2: [ ] [ ] [ ] [ ] [ ] [ ] [ ] [ ] 
+
+  What would you like to do?
+    [1] Visit a Location
+    [2] Interview a Person
+    [3] View Scrabble Board
+    [4] Form a Word
+    [5] Accuse a Suspect
+    [6] Quit to main menu
+
+  Choice: 
++============================================================+
+|                   COTTAGE LOCATIONS                        |
++============================================================+
+[1] Bedroom 1 - Searched
+[2] Bedroom 2 - Searched
+[3] Study Room - Searched
+[4] Garden - NOT Searched
+[5] Kitchen - NOT Searched
+[6] Dining Room - NOT Searched
+[7] Living Room - NOT Searched
+  [0] Back to game menu
+
+  Select a location to visit (0 to 7):   You have NOT searched Garden yet. Search? (y/n): 
+  Letter R collected at position 4 of Word 1.
+  Letter has been placed.
+
+--- TURN 5 ---
+------------------------------------------------------------
+  Credibility: 100  |  Turns used: 4
+------------------------------------------------------------
+Rack 1 (Locations): Rack: [P@1] [H@2] [A@3] [R@4] 
+Rack 2 (People): Rack: (empty)
+
+  Scrabble Board:
+Word 1: [P] [H] [A] [R] [ ] [ ] [ ] 
+Word 2: [ ] [ ] [ ] [ ] [ ] [ ] [ ] [ ] 
+
+  What would you like to do?
+    [1] Visit a Location
+    [2] Interview a Person
+    [3] View Scrabble Board
+    [4] Form a Word
+    [5] Accuse a Suspect
+    [6] Quit to main menu
+
+  Choice: 
++============================================================+
+|                   COTTAGE LOCATIONS                        |
++============================================================+
+[1] Bedroom 1 - Searched
+[2] Bedroom 2 - Searched
+[3] Study Room - Searched
+[4] Garden - Searched
+[5] Kitchen - NOT Searched
+[6] Dining Room - NOT Searched
+[7] Living Room - NOT Searched
+  [0] Back to game menu
+
+  Select a location to visit (0 to 7):   You have NOT searched Kitchen yet. Search? (y/n): 
+  Letter A collected at position 5 of Word 1.
+  Letter has been placed.
+
+--- TURN 6 ---
+------------------------------------------------------------
+  Credibility: 100  |  Turns used: 5
+------------------------------------------------------------
+Rack 1 (Locations): Rack: [P@1] [H@2] [A@3] [R@4] [A@5] 
+Rack 2 (People): Rack: (empty)
+
+  Scrabble Board:
+Word 1: [P] [H] [A] [R] [A] [ ] [ ] 
+Word 2: [ ] [ ] [ ] [ ] [ ] [ ] [ ] [ ] 
+
+  What would you like to do?
+    [1] Visit a Location
+    [2] Interview a Person
+    [3] View Scrabble Board
+    [4] Form a Word
+    [5] Accuse a Suspect
+    [6] Quit to main menu
+
+  Choice: 
++============================================================+
+|                   COTTAGE LOCATIONS                        |
++============================================================+
+[1] Bedroom 1 - Searched
+[2] Bedroom 2 - Searched
+[3] Study Room - Searched
+[4] Garden - Searched
+[5] Kitchen - Searched
+[6] Dining Room - NOT Searched
+[7] Living Room - NOT Searched
+  [0] Back to game menu
+
+  Select a location to visit (0 to 7):   You have NOT searched Dining Room yet. Search? (y/n): 
+  Letter O collected at position 6 of Word 1.
+  Letter has been placed.
+
+--- TURN 7 ---
+------------------------------------------------------------
+  Credibility: 100  |  Turns used: 6
+------------------------------------------------------------
+Rack 1 (Locations): Rack: [P@1] [H@2] [A@3] [R@4] [A@5] [O@6] 
+Rack 2 (People): Rack: (empty)
+
+  Scrabble Board:
+Word 1: [P] [H] [A] [R] [A] [O] [ ] 
+Word 2: [ ] [ ] [ ] [ ] [ ] [ ] [ ] [ ] 
+
+  What would you like to do?
+    [1] Visit a Location
+    [2] Interview a Person
+    [3] View Scrabble Board
+    [4] Form a Word
+    [5] Accuse a Suspect
+    [6] Quit to main menu
+
+  Choice: 
++============================================================+
+|                   COTTAGE LOCATIONS                        |
++============================================================+
+[1] Bedroom 1 - Searched
+[2] Bedroom 2 - Searched
+[3] Study Room - Searched
+[4] Garden - Searched
+[5] Kitchen - Searched
+[6] Dining Room - Searched
+[7] Living Room - NOT Searched
+  [0] Back to game menu
+
+  Select a location to visit (0 to 7):   You have NOT searched Living Room yet. Search? (y/n): 
+  Letter H collected at position 7 of Word 1.
+  Letter has been placed.
+
+--- TURN 8 ---
+------------------------------------------------------------
+  Credibility: 100  |  Turns used: 7
+------------------------------------------------------------
+Rack 1 (Locations): Rack: [P@1] [H@2] [A@3] [R@4] [A@5] [O@6] [H@7] 
+Rack 2 (People): Rack: (empty)
+
+  Scrabble Board:
+Word 1: [P] [H] [A] [R] [A] [O] [H] COMPLETE
+Word 2: [ ] [ ] [ ] [ ] [ ] [ ] [ ] [ ] 
+
+  What would you like to do?
+    [1] Visit a Location
+    [2] Interview a Person
+    [3] View Scrabble Board
+    [4] Form a Word
+    [5] Accuse a Suspect
+    [6] Quit to main menu
+
+  Choice: 
++============================================================+
+|                 PEOPLE OF THE HOUSEHOLD                    |
++============================================================+
+  [1] Mr. Leonardo (Victim) - NOT Interviewed
+  [2] Mr. Enzo (Cook) - NOT Interviewed
+  [3] Mr. Lukas (Guard) - NOT Interviewed
+  [4] Mr. Toby (Servant) - NOT Interviewed
+  [5] Ms. Celine (Child) - NOT Interviewed
+  [6] Ms. Ruslana (Partner 1) - NOT Interviewed
+  [7] Mr. Dmitry (Partner 2) - NOT Interviewed
+  [8] Mr. Jad (PA) - NOT Interviewed
+  [0] Back to game menu
+
+  Select a person to interview (0 to 8):   You have NOT interviewed Mr. Leonardo yet. Interview? (y/n): 
+  Letter P collected at position 1 of Word 2.
+  Letter has been placed.
+
+--- TURN 9 ---
+------------------------------------------------------------
+  Credibility: 100  |  Turns used: 8
+------------------------------------------------------------
+Rack 1 (Locations): Rack: [P@1] [H@2] [A@3] [R@4] [A@5] [O@6] [H@7] 
+Rack 2 (People): Rack: [P@1] 
+
+  Scrabble Board:
+Word 1: [P] [H] [A] [R] [A] [O] [H] COMPLETE
+Word 2: [P] [ ] [ ] [ ] [ ] [ ] [ ] [ ] 
+
+  What would you like to do?
+    [1] Visit a Location
+    [2] Interview a Person
+    [3] View Scrabble Board
+    [4] Form a Word
+    [5] Accuse a Suspect
+    [6] Quit to main menu
+
+  Choice: 
++============================================================+
+|                 PEOPLE OF THE HOUSEHOLD                    |
++============================================================+
+  [1] Mr. Leonardo (Victim) - Interviewed
+  [2] Mr. Enzo (Cook) - NOT Interviewed
+  [3] Mr. Lukas (Guard) - NOT Interviewed
+  [4] Mr. Toby (Servant) - NOT Interviewed
+  [5] Ms. Celine (Child) - NOT Interviewed
+  [6] Ms. Ruslana (Partner 1) - NOT Interviewed
+  [7] Mr. Dmitry (Partner 2) - NOT Interviewed
+  [8] Mr. Jad (PA) - NOT Interviewed
+  [0] Back to game menu
+
+  Select a person to interview (0 to 8):   You have NOT interviewed Mr. Enzo yet. Interview? (y/n): 
+  Letter Y collected at position 2 of Word 2.
+  Letter has been placed.
+
+--- TURN 10 ---
+------------------------------------------------------------
+  Credibility: 100  |  Turns used: 9
+------------------------------------------------------------
+Rack 1 (Locations): Rack: [P@1] [H@2] [A@3] [R@4] [A@5] [O@6] [H@7] 
+Rack 2 (People): Rack: [P@1] [Y@2] 
+
+  Scrabble Board:
+Word 1: [P] [H] [A] [R] [A] [O] [H] COMPLETE
+Word 2: [P] [Y] [ ] [ ] [ ] [ ] [ ] [ ] 
+
+  What would you like to do?
+    [1] Visit a Location
+    [2] Interview a Person
+    [3] View Scrabble Board
+    [4] Form a Word
+    [5] Accuse a Suspect
+    [6] Quit to main menu
+
+  Choice: 
++============================================================+
+|                 PEOPLE OF THE HOUSEHOLD                    |
++============================================================+
+  [1] Mr. Leonardo (Victim) - Interviewed
+  [2] Mr. Enzo (Cook) - Interviewed
+  [3] Mr. Lukas (Guard) - NOT Interviewed
+  [4] Mr. Toby (Servant) - NOT Interviewed
+  [5] Ms. Celine (Child) - NOT Interviewed
+  [6] Ms. Ruslana (Partner 1) - NOT Interviewed
+  [7] Mr. Dmitry (Partner 2) - NOT Interviewed
+  [8] Mr. Jad (PA) - NOT Interviewed
+  [0] Back to game menu
+
+  Select a person to interview (0 to 8):   You have NOT interviewed Mr. Lukas yet. Interview? (y/n): 
+  Letter R collected at position 3 of Word 2.
+  Letter has been placed.
+
+--- TURN 11 ---
+------------------------------------------------------------
+  Credibility: 100  |  Turns used: 10
+------------------------------------------------------------
+Rack 1 (Locations): Rack: [P@1] [H@2] [A@3] [R@4] [A@5] [O@6] [H@7] 
+Rack 2 (People): Rack: [P@1] [Y@2] [R@3] 
+
+  Scrabble Board:
+Word 1: [P] [H] [A] [R] [A] [O] [H] COMPLETE
+Word 2: [P] [Y] [R] [ ] [ ] [ ] [ ] [ ] 
+
+  What would you like to do?
+    [1] Visit a Location
+    [2] Interview a Person
+    [3] View Scrabble Board
+    [4] Form a Word
+    [5] Accuse a Suspect
+    [6] Quit to main menu
+
+  Choice: 
++============================================================+
+|                 PEOPLE OF THE HOUSEHOLD                    |
++============================================================+
+  [1] Mr. Leonardo (Victim) - Interviewed
+  [2] Mr. Enzo (Cook) - Interviewed
+  [3] Mr. Lukas (Guard) - Interviewed
+  [4] Mr. Toby (Servant) - NOT Interviewed
+  [5] Ms. Celine (Child) - NOT Interviewed
+  [6] Ms. Ruslana (Partner 1) - NOT Interviewed
+  [7] Mr. Dmitry (Partner 2) - NOT Interviewed
+  [8] Mr. Jad (PA) - NOT Interviewed
+  [0] Back to game menu
+
+  Select a person to interview (0 to 8):   You have NOT interviewed Mr. Toby yet. Interview? (y/n): 
+  Letter A collected at position 4 of Word 2.
+  Letter has been placed.
+
+--- TURN 12 ---
+------------------------------------------------------------
+  Credibility: 100  |  Turns used: 11
+------------------------------------------------------------
+Rack 1 (Locations): Rack: [P@1] [H@2] [A@3] [R@4] [A@5] [O@6] [H@7] 
+Rack 2 (People): Rack: [P@1] [Y@2] [R@3] [A@4] 
+
+  Scrabble Board:
+Word 1: [P] [H] [A] [R] [A] [O] [H] COMPLETE
+Word 2: [P] [Y] [R] [A] [ ] [ ] [ ] [ ] 
+
+  What would you like to do?
+    [1] Visit a Location
+    [2] Interview a Person
+    [3] View Scrabble Board
+    [4] Form a Word
+    [5] Accuse a Suspect
+    [6] Quit to main menu
+
+  Choice: 
++============================================================+
+|                 PEOPLE OF THE HOUSEHOLD                    |
++============================================================+
+  [1] Mr. Leonardo (Victim) - Interviewed
+  [2] Mr. Enzo (Cook) - Interviewed
+  [3] Mr. Lukas (Guard) - Interviewed
+  [4] Mr. Toby (Servant) - Interviewed
+  [5] Ms. Celine (Child) - NOT Interviewed
+  [6] Ms. Ruslana (Partner 1) - NOT Interviewed
+  [7] Mr. Dmitry (Partner 2) - NOT Interviewed
+  [8] Mr. Jad (PA) - NOT Interviewed
+  [0] Back to game menu
+
+  Select a person to interview (0 to 8):   You have NOT interviewed Ms. Celine yet. Interview? (y/n): 
+  Letter M collected at position 5 of Word 2.
+  Letter has been placed.
+
+--- TURN 13 ---
+------------------------------------------------------------
+  Credibility: 100  |  Turns used: 12
+------------------------------------------------------------
+Rack 1 (Locations): Rack: [P@1] [H@2] [A@3] [R@4] [A@5] [O@6] [H@7] 
+Rack 2 (People): Rack: [P@1] [Y@2] [R@3] [A@4] [M@5] 
+
+  Scrabble Board:
+Word 1: [P] [H] [A] [R] [A] [O] [H] COMPLETE
+Word 2: [P] [Y] [R] [A] [M] [ ] [ ] [ ] 
+
+  What would you like to do?
+    [1] Visit a Location
+    [2] Interview a Person
+    [3] View Scrabble Board
+    [4] Form a Word
+    [5] Accuse a Suspect
+    [6] Quit to main menu
+
+  Choice: 
++============================================================+
+|                 PEOPLE OF THE HOUSEHOLD                    |
++============================================================+
+  [1] Mr. Leonardo (Victim) - Interviewed
+  [2] Mr. Enzo (Cook) - Interviewed
+  [3] Mr. Lukas (Guard) - Interviewed
+  [4] Mr. Toby (Servant) - Interviewed
+  [5] Ms. Celine (Child) - Interviewed
+  [6] Ms. Ruslana (Partner 1) - NOT Interviewed
+  [7] Mr. Dmitry (Partner 2) - NOT Interviewed
+  [8] Mr. Jad (PA) - NOT Interviewed
+  [0] Back to game menu
+
+  Select a person to interview (0 to 8):   You have NOT interviewed Ms. Ruslana yet. Interview? (y/n): 
+  Letter I collected at position 6 of Word 2.
+  Letter has been placed.
+
+--- TURN 14 ---
+------------------------------------------------------------
+  Credibility: 100  |  Turns used: 13
+------------------------------------------------------------
+Rack 1 (Locations): Rack: [P@1] [H@2] [A@3] [R@4] [A@5] [O@6] [H@7] 
+Rack 2 (People): Rack: [P@1] [Y@2] [R@3] [A@4] [M@5] [I@6] 
+
+  Scrabble Board:
+Word 1: [P] [H] [A] [R] [A] [O] [H] COMPLETE
+Word 2: [P] [Y] [R] [A] [M] [I] [ ] [ ] 
+
+  What would you like to do?
+    [1] Visit a Location
+    [2] Interview a Person
+    [3] View Scrabble Board
+    [4] Form a Word
+    [5] Accuse a Suspect
+    [6] Quit to main menu
+
+  Choice: 
++============================================================+
+|                 PEOPLE OF THE HOUSEHOLD                    |
++============================================================+
+  [1] Mr. Leonardo (Victim) - Interviewed
+  [2] Mr. Enzo (Cook) - Interviewed
+  [3] Mr. Lukas (Guard) - Interviewed
+  [4] Mr. Toby (Servant) - Interviewed
+  [5] Ms. Celine (Child) - Interviewed
+  [6] Ms. Ruslana (Partner 1) - Interviewed
+  [7] Mr. Dmitry (Partner 2) - NOT Interviewed
+  [8] Mr. Jad (PA) - NOT Interviewed
+  [0] Back to game menu
+
+  Select a person to interview (0 to 8):   You have NOT interviewed Mr. Dmitry yet. Interview? (y/n): 
+  Letter D collected at position 7 of Word 2.
+  Letter has been placed.
+
+--- TURN 15 ---
+------------------------------------------------------------
+  Credibility: 100  |  Turns used: 14
+------------------------------------------------------------
+Rack 1 (Locations): Rack: [P@1] [H@2] [A@3] [R@4] [A@5] [O@6] [H@7] 
+Rack 2 (People): Rack: [P@1] [Y@2] [R@3] [A@4] [M@5] [I@6] [D@7] 
+
+  Scrabble Board:
+Word 1: [P] [H] [A] [R] [A] [O] [H] COMPLETE
+Word 2: [P] [Y] [R] [A] [M] [I] [D] [ ] 
+
+  What would you like to do?
+    [1] Visit a Location
+    [2] Interview a Person
+    [3] View Scrabble Board
+    [4] Form a Word
+    [5] Accuse a Suspect
+    [6] Quit to main menu
+
+  Choice: 
++============================================================+
+|                 PEOPLE OF THE HOUSEHOLD                    |
++============================================================+
+  [1] Mr. Leonardo (Victim) - Interviewed
+  [2] Mr. Enzo (Cook) - Interviewed
+  [3] Mr. Lukas (Guard) - Interviewed
+  [4] Mr. Toby (Servant) - Interviewed
+  [5] Ms. Celine (Child) - Interviewed
+  [6] Ms. Ruslana (Partner 1) - Interviewed
+  [7] Mr. Dmitry (Partner 2) - Interviewed
+  [8] Mr. Jad (PA) - NOT Interviewed
+  [0] Back to game menu
+
+  Select a person to interview (0 to 8):   You have NOT interviewed Mr. Jad yet. Interview? (y/n): 
+  Letter S collected at position 8 of Word 2.
+  Letter has been placed.
+
+--- TURN 16 ---
+------------------------------------------------------------
+  Credibility: 100  |  Turns used: 15
+------------------------------------------------------------
+Rack 1 (Locations): Rack: [P@1] [H@2] [A@3] [R@4] [A@5] [O@6] [H@7] 
+Rack 2 (People): Rack: [P@1] [Y@2] [R@3] [A@4] [M@5] [I@6] [D@7] [S@8] 
+
+  Scrabble Board:
+Word 1: [P] [H] [A] [R] [A] [O] [H] COMPLETE
+Word 2: [P] [Y] [R] [A] [M] [I] [D] [S] COMPLETE
+
+  What would you like to do?
+    [1] Visit a Location
+    [2] Interview a Person
+    [3] View Scrabble Board
+    [4] Form a Word
+    [5] Accuse a Suspect
+    [6] Quit to main menu
+
+  Choice: 
++============================================================+
+|                       FORM A WORD                          |
++============================================================+
+  Current Scrabble Board:
+Word 1: [P] [H] [A] [R] [A] [O] [H] COMPLETE
+Word 2: [P] [Y] [R] [A] [M] [I] [D] [S] COMPLETE
+
+  Word 1 Status: Unsolved
+  Word 2 Status: Unsolved
+
+  [1] Form Word 1 (Location word - 7 letters)
+  [2] Form Word 2 (Characters word - 8 letters)
+  [0] Back to game menu
+
+  Select a word row to form (0, 1, 2):   Enter your word guess for Word 1: 
+  CORRECT! Word 1 has been solved as "PHARAOH"!
+
+--- TURN 17 ---
+------------------------------------------------------------
+  Credibility: 100  |  Turns used: 16
+------------------------------------------------------------
+Rack 1 (Locations): Rack: [P@1] [H@2] [A@3] [R@4] [A@5] [O@6] [H@7] 
+Rack 2 (People): Rack: [P@1] [Y@2] [R@3] [A@4] [M@5] [I@6] [D@7] [S@8] 
+
+  Scrabble Board:
+Word 1: [P] [H] [A] [R] [A] [O] [H] COMPLETE
+Word 2: [P] [Y] [R] [A] [M] [I] [D] [S] COMPLETE
+
+  What would you like to do?
+    [1] Visit a Location
+    [2] Interview a Person
+    [3] View Scrabble Board
+    [4] Form a Word
+    [5] Accuse a Suspect
+    [6] Quit to main menu
+
+  Choice: 
++============================================================+
+|                       FORM A WORD                          |
++============================================================+
+  Current Scrabble Board:
+Word 1: [P] [H] [A] [R] [A] [O] [H] COMPLETE
+Word 2: [P] [Y] [R] [A] [M] [I] [D] [S] COMPLETE
+
+  Word 1 Status: SOLVED (PHARAOH)
+  Word 2 Status: Unsolved
+
+  [1] Form Word 1 (Location word - 7 letters)
+  [2] Form Word 2 (Characters word - 8 letters)
+  [0] Back to game menu
+
+  Select a word row to form (0, 1, 2):   Enter your word guess for Word 2: 
+  Both words solved: PHARAOH + PYRAMIDS = Egyptian -> PA is Culprit!
+  Combined clue: PHARAOH PYRAMIDS
+
+
+  CORRECT! Word 2 has been solved as "PYRAMIDS"!
+
+--- TURN 18 ---
+------------------------------------------------------------
+  Credibility: 100  |  Turns used: 17
+------------------------------------------------------------
+Rack 1 (Locations): Rack: [P@1] [H@2] [A@3] [R@4] [A@5] [O@6] [H@7] 
+Rack 2 (People): Rack: [P@1] [Y@2] [R@3] [A@4] [M@5] [I@6] [D@7] [S@8] 
+
+  Scrabble Board:
+Word 1: [P] [H] [A] [R] [A] [O] [H] COMPLETE
+Word 2: [P] [Y] [R] [A] [M] [I] [D] [S] COMPLETE
+
+  What would you like to do?
+    [1] Visit a Location
+    [2] Interview a Person
+    [3] View Scrabble Board
+    [4] Form a Word
+    [5] Accuse a Suspect
+    [6] Quit to main menu
+
+  Choice: 
++============================================================+
+|                     ACCUSE A SUSPECT                       |
++============================================================+
+  [1] Mr. Enzo (Cook) - Italian
+  [2] Mr. Lukas (Guard) - German
+  [3] Mr. Toby (Servant) - British
+  [4] Ms. Celine (Child) - French
+  [5] Ms. Ruslana (Partner 1) - Ukrainian
+  [6] Mr. Dmitry (Partner 2) - Russian
+  [7] Mr. Jad (PA) - Egyptian
+  [0] Back to game menu
+
+  Select suspect to accuse (0 to 7):   Are you sure you want to accuse Mr. Jad? (y/n): 
+  CORRECT! Mr. Jad is indeed the culprit!
+
++============================================================+
+|  Sherlock WIN!                                             |
++============================================================+
+
+  Final credibility: 100 || Turns used: 18 || Culprit: PA Mr. Jad
+
+  Press Enter to return to main menu...
++============================================================+
+|                      MAIN MENU                             |
++============================================================+
+    [1] New Game
+    [2] View Leaderboard
+    [3] About
+    [4] Rules
+    [5] Exit
+
+  Choice: 
+  Thank you for playing The Locker Heist. Goodbye!
+

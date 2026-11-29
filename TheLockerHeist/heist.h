@@ -816,6 +816,7 @@ public:
     virtual int  getMinimumCredibility() const;
     virtual bool hasClue() const;
     virtual Clue getClue() const;
+    virtual bool isSuspect() const;
 
     static int getLiveCount();
 
@@ -918,6 +919,7 @@ public:
 
     bool hasClue() const override;
     Clue getClue() const override;
+    bool isSuspect() const override;
 
     void display(std::ostream& out) const override = 0;
 };
@@ -1196,6 +1198,15 @@ private:
     // Interactive UI handler for [2] Interview a Person
     void handleInterviewPerson();
 
+    // Interactive UI handler for [4] Form a Word (Commit 10)
+    void handleFormWord();
+
+    // Interactive UI handler for [5] Accuse a Suspect (Commit 10)
+    void handleAccuse();
+
+    // Formatted reveal banner shown when both words are solved (Commit 10)
+    void printBothWordsSolvedMessage();
+
     // Renders the Rules screen using live RulesConfig values and static MIN_CREDIBILITY constants
     void showRules();
 
@@ -1270,6 +1281,28 @@ public:
     bool isCharacterInterviewed(int characterNumber) const;
 
     // ------------------------------------------------------------------
+    // Investigation solving & accusation methods (Module 14, Commit 10)
+    // ------------------------------------------------------------------
+
+    // Attempts to form and verify a word row (Word1 or Word2).
+    // Pre-checks: throws InvalidInputException if row is already solved;
+    // throws WordIncompleteException if all row letters are not placed.
+    // Consumes 1 turn. If typedWord does not match, deducts wrongWordPenalty
+    // (-10 cred) and rethrows InvalidWordException. If correct, records uppercase
+    // word in detective, and if both rows are solved, merges racks into combinedClue
+    // and prints culprit reveal text.
+    void doFormWord(WordRow row, const std::string& typedWord);
+
+    // Accuses a suspect (1 to 7). Throws InvalidPositionException if out of range.
+    // Consumes 1 turn. If correct, sets state to GameState::Won and returns true.
+    // If wrong, deducts wrongTurnPenalty (-5 cred) and returns false.
+    bool doAccuse(int suspectNumber);
+
+    // Returns pointer to suspect 1 to 7 in cast array (validated via isSuspect()).
+    // Throws InvalidPositionException if suspectNumber is not in [1, 7].
+    Character* getSuspect(int suspectNumber) const;
+
+    // ------------------------------------------------------------------
     // Static utility functions (also used by ST-08 self-tests)
     // ------------------------------------------------------------------
 
@@ -1292,6 +1325,7 @@ public:
     const Detective&  getDetective()      const;
     Detective&        getDetective();
     const RulesConfig& getRules()         const;
+    const TileRack&   getCombinedClue()   const;
 };
 
 

@@ -1,11 +1,12 @@
 // ============================================================
 // main.cpp  --  THE LOCKER HEIST
-// Driver and self-test harness for Commit 9.
+// Driver and self-test harness for Commit 10.
 //
 // Operating modes:
 //   heist.exe               -- Full interactive game loop via GameEngine singleton
-//                              with location exploration and suspect interviews.
-//   heist.exe --selftest    -- Runs ST-01 through ST-09 and exits 0 on
+//                              with location exploration, suspect interviews,
+//                              word formation, and suspect accusations.
+//   heist.exe --selftest    -- Runs ST-01 through ST-10 and exits 0 on
 //                              all-pass, 1 on any failure.
 //   heist.exe --culprit N   -- Runs game forcing suspect N (1=Cook...7=Child)
 //                              as culprit for deterministic testing.
@@ -2192,6 +2193,310 @@ static int runExplorationSelfTest()
 }
 
 // ------------------------------------------------------------
+// runSolvingAndAccusationSelfTest()  --  ST-10 (Commit 10)
+// Contributor: Samreen Kousar (25F-0091)
+// Covers Module 14 completion:
+//   1. Character hierarchy polymorphic isSuspect() query
+//   2. Suspect range validation via getSuspect()
+//   3. Word formation (doFormWord): incomplete row throw (0 cost),
+//      wrong word penalty (1 turn, -10 cred), case-insensitive correct word,
+//      and already solved row throw (0 cost)
+//   4. Merged clue reveal (+ operator and combinedClue) for all 7 culprits
+//   5. Accusation (doAccuse): range checks, wrong accusation penalty,
+//      correct accusation WIN transition
+//   6. WIN priority over LOSE when correct accusation occurs on turn 25
+// ------------------------------------------------------------
+static int runSolvingAndAccusationSelfTest()
+{
+    int passed = 0;
+    int failed = 0;
+
+    std::cout << "\n========================================\n";
+    std::cout << "  ST-10  Module 14 Solving & Accusation Self-Test\n";
+    std::cout << "========================================\n";
+
+    // Part 1: Polymorphic isSuspect() query across Character hierarchy
+    std::cout << "\n--- Part 1: Polymorphic isSuspect() Query ---\n";
+    {
+        Character* victimChar = new Victim("Mr.Leonardo", "French", 'S', 1);
+        Character* detChar    = new Detective("Sherlock", 100);
+        Character* cookChar   = new Cook("Mr.Enzo", "Italian", 'P', 2);
+        Character* guardChar  = new Guard("Mr.Lukas", "German", 'A', 3);
+        Character* servChar   = new Servant("Mr.Toby", "British", 'G', 4);
+        Character* childChar  = new Child("Ms.Celine", "French", 'H', 5, 17);
+        Character* p1Char     = new Partner("Ms.Ruslana", "Ukrainian", 1, 'E', 6);
+        Character* p2Char     = new Partner("Mr.Dmitry", "Russian", 2, 'T', 7);
+        Character* paChar     = new PA("Mr.Jad", "Egyptian", 'I', 8);
+
+        check(!victimChar->isSuspect(), "ST-10: Victim::isSuspect() returns false polymorphically", passed, failed);
+        check(!detChar->isSuspect(),    "ST-10: Detective::isSuspect() returns false polymorphically", passed, failed);
+        check(cookChar->isSuspect(),    "ST-10: Cook::isSuspect() returns true polymorphically", passed, failed);
+        check(guardChar->isSuspect(),   "ST-10: Guard::isSuspect() returns true polymorphically", passed, failed);
+        check(servChar->isSuspect(),    "ST-10: Servant::isSuspect() returns true polymorphically", passed, failed);
+        check(childChar->isSuspect(),   "ST-10: Child::isSuspect() returns true polymorphically", passed, failed);
+        check(p1Char->isSuspect(),      "ST-10: Partner 1::isSuspect() returns true polymorphically", passed, failed);
+        check(p2Char->isSuspect(),      "ST-10: Partner 2::isSuspect() returns true polymorphically", passed, failed);
+        check(paChar->isSuspect(),      "ST-10: PA::isSuspect() returns true polymorphically", passed, failed);
+
+        delete victimChar;
+        delete detChar;
+        delete cookChar;
+        delete guardChar;
+        delete servChar;
+        delete childChar;
+        delete p1Char;
+        delete p2Char;
+        delete paChar;
+    }
+
+    // Set up GameEngine with a temporary scoreboard fixture
+    std::string tempSBPath = "leader/temp_sb_st10.txt";
+    std::ofstream sbInit(tempSBPath);
+    sbInit << "Detective|Result|Credibility|Turns_Left|Culprit|Date\n";
+    sbInit.close();
+
+    ScoreBoard testSB(tempSBPath);
+    GameEngine& engine = GameEngine::getInstance();
+    engine.attachScoreBoard(&testSB);
+
+    // Part 2: Suspect range validation & indexing via getSuspect()
+    std::cout << "\n--- Part 2: Suspect Range Validation & getSuspect() ---\n";
+    engine.setForcedCulprit(1); // Culprit = Cook
+    engine.beginRound("Samreen_Tester");
+
+    bool caughtZero = false;
+    try { engine.getSuspect(0); }
+    catch (const InvalidPositionException&) { caughtZero = true; }
+    check(caughtZero, "ST-10: getSuspect(0) throws InvalidPositionException", passed, failed);
+
+    bool caughtEight = false;
+    try { engine.getSuspect(8); }
+    catch (const InvalidPositionException&) { caughtEight = true; }
+    check(caughtEight, "ST-10: getSuspect(8) throws InvalidPositionException", passed, failed);
+
+    Character* s1 = engine.getSuspect(1);
+    check(s1 != nullptr && s1->getRole() == "Cook" && s1->isSuspect(),
+          "ST-10: getSuspect(1) returns Cook suspect", passed, failed);
+
+    Character* s7 = engine.getSuspect(7);
+    check(s7 != nullptr && s7->getRole() == "PA" && s7->isSuspect(),
+          "ST-10: getSuspect(7) returns PA suspect", passed, failed);
+
+    // Part 3: doFormWord mechanics
+    std::cout << "\n--- Part 3: Word Formation (doFormWord) Mechanics ---\n";
+    // 1. Incomplete row throws WordIncompleteException with 0 cost
+    int turnsInit = engine.getDetective().getTurnsUsed();
+    int credInit  = engine.getDetective().getCredibility();
+    bool caughtIncomplete = false;
+    try
+    {
+        engine.doFormWord(WordRow::Word1, "ALFREDO");
+    }
+    catch (const WordIncompleteException&)
+    {
+        caughtIncomplete = true;
+    }
+    check(caughtIncomplete,
+          "ST-10: doFormWord on incomplete row throws WordIncompleteException", passed, failed);
+    check(engine.getDetective().getTurnsUsed() == turnsInit &&
+          engine.getDetective().getCredibility() == credInit &&
+          !engine.getDetective().isRowSolved(WordRow::Word1),
+          "ST-10: Incomplete row attempt consumes 0 turns, 0 credibility, row stays unsolved", passed, failed);
+
+    // Collect all 7 location letters to complete Word 1 row on the board
+    for (int loc = 1; loc <= 7; ++loc)
+    {
+        engine.doVisit(loc);
+    }
+    check(engine.getScrabble().isRowComplete(WordRow::Word1),
+          "ST-10: All 7 location clues placed, Word 1 row is complete", passed, failed);
+
+    // 2. Wrong word throws InvalidWordException, costs 1 turn and -10 credibility
+    int turnsBeforeWrong = engine.getDetective().getTurnsUsed();
+    int credBeforeWrong  = engine.getDetective().getCredibility();
+    bool caughtWrongWord = false;
+    try
+    {
+        engine.doFormWord(WordRow::Word1, "WRONGWD");
+    }
+    catch (const InvalidWordException&)
+    {
+        caughtWrongWord = true;
+    }
+    check(caughtWrongWord,
+          "ST-10: doFormWord with incorrect word throws InvalidWordException", passed, failed);
+    check(engine.getDetective().getTurnsUsed() == turnsBeforeWrong + 1,
+          "ST-10: Incorrect word consumes exactly 1 turn", passed, failed);
+    check(engine.getDetective().getCredibility() == credBeforeWrong - 10,
+          "ST-10: Incorrect word deducts exactly 10 credibility points", passed, failed);
+    check(!engine.getDetective().isRowSolved(WordRow::Word1),
+          "ST-10: Row remains unsolved after incorrect guess", passed, failed);
+
+    // 3. Lowercase correct word succeeds, costs 1 turn, records solved word in uppercase
+    int turnsBeforeCorrect = engine.getDetective().getTurnsUsed();
+    int credBeforeCorrect  = engine.getDetective().getCredibility();
+    bool word1Solved = false;
+    try
+    {
+        engine.doFormWord(WordRow::Word1, "alfredo");
+        word1Solved = true;
+    }
+    catch (...)
+    {
+        word1Solved = false;
+    }
+    check(word1Solved,
+          "ST-10: doFormWord accepts lowercase valid word ('alfredo')", passed, failed);
+    check(engine.getDetective().getTurnsUsed() == turnsBeforeCorrect + 1,
+          "ST-10: Correct word formation consumes exactly 1 turn", passed, failed);
+    check(engine.getDetective().getCredibility() == credBeforeCorrect,
+          "ST-10: Correct word formation applies no credibility penalty", passed, failed);
+    check(engine.getDetective().isRowSolved(WordRow::Word1),
+          "ST-10: Word 1 is marked solved", passed, failed);
+    check(engine.getDetective().getSolvedWord(WordRow::Word1) == "ALFREDO",
+          "ST-10: Solved word stored in uppercase ('ALFREDO')", passed, failed);
+
+    // 4. Repeated form on already solved row throws InvalidInputException with 0 cost
+    int turnsBeforeRepeat = engine.getDetective().getTurnsUsed();
+    int credBeforeRepeat  = engine.getDetective().getCredibility();
+    bool caughtAlreadySolved = false;
+    try
+    {
+        engine.doFormWord(WordRow::Word1, "ALFREDO");
+    }
+    catch (const InvalidInputException&)
+    {
+        caughtAlreadySolved = true;
+    }
+    check(caughtAlreadySolved,
+          "ST-10: doFormWord on already-solved row throws InvalidInputException", passed, failed);
+    check(engine.getDetective().getTurnsUsed() == turnsBeforeRepeat &&
+          engine.getDetective().getCredibility() == credBeforeRepeat,
+          "ST-10: Already-solved row attempt consumes 0 turns, 0 credibility", passed, failed);
+
+    // Part 4: Merged clue reveal across all 7 culprits
+    std::cout << "\n--- Part 4: Combined Clue & Reveal Across All 7 Culprits ---\n";
+    struct CulpritExpected
+    {
+        int         forcedCol;
+        std::string role;
+        std::string w1;
+        std::string w2;
+        int         suspectNum;
+        std::string combined;
+    };
+
+    CulpritExpected allSeven[7] = {
+        { 1, "Cook",      "ALFREDO", "SPAGHETI", 1, "ALFREDO SPAGHETI" },
+        { 2, "Guard",     "GERMANS", "SHEPHERD", 2, "GERMANS SHEPHERD" },
+        { 3, "Servant",   "LOOTERS", "HERITAGE", 3, "LOOTERS HERITAGE" },
+        { 4, "Partner 1", "TRIDENT", "SUNBLOOM", 5, "TRIDENT SUNBLOOM" },
+        { 5, "Partner 2", "MIKHAIL", "RASPUTIN", 6, "MIKHAIL RASPUTIN" },
+        { 6, "PA",        "PHARAOH", "PYRAMIDS", 7, "PHARAOH PYRAMIDS" },
+        { 7, "Child",     "RENOIRS", "BURGLARY", 4, "RENOIRS BURGLARY" }
+    };
+
+    bool allSevenCombinedPass = true;
+    for (int i = 0; i < 7; ++i)
+    {
+        engine.setForcedCulprit(allSeven[i].forcedCol);
+        engine.beginRound("Culprit_Tester_" + StringUtils::intToString(i + 1));
+
+        // Visit all 7 rooms
+        for (int l = 1; l <= 7; ++l) { engine.doVisit(l); }
+        // Interview all 8 people
+        for (int p = 1; p <= 8; ++p) { engine.doInterview(p); }
+
+        // Form both words
+        engine.doFormWord(WordRow::Word1, allSeven[i].w1);
+        engine.doFormWord(WordRow::Word2, allSeven[i].w2);
+
+        if (!engine.getDetective().areBothSolved() ||
+            engine.getCombinedClue().getClueText() != allSeven[i].combined)
+        {
+            allSevenCombinedPass = false;
+        }
+    }
+    check(allSevenCombinedPass,
+          "ST-10: Both words solved merges racks into exact combinedClue for all 7 culprits", passed, failed);
+
+    // Part 5: doAccuse mechanics
+    std::cout << "\n--- Part 5: Accusation (doAccuse) Mechanics ---\n";
+    engine.setForcedCulprit(1); // Cook = Suspect 1
+    engine.beginRound("Samreen_Tester");
+
+    // Accuse out of range throws InvalidPositionException
+    bool caughtAccuseBad = false;
+    try { engine.doAccuse(0); } catch (const InvalidPositionException&) { caughtAccuseBad = true; }
+    try { engine.doAccuse(8); } catch (const InvalidPositionException&) { caughtAccuseBad = caughtAccuseBad && true; }
+    check(caughtAccuseBad, "ST-10: doAccuse with index out of range throws InvalidPositionException", passed, failed);
+
+    // Wrong accusation costs 1 turn and -5 cred, returns false, game stays Playing
+    int turnsBeforeWrongAcc = engine.getDetective().getTurnsUsed();
+    int credBeforeWrongAcc  = engine.getDetective().getCredibility();
+    bool wrongResult = engine.doAccuse(2); // Guard is not culprit
+    check(!wrongResult,
+          "ST-10: doAccuse on innocent suspect returns false", passed, failed);
+    check(engine.getDetective().getTurnsUsed() == turnsBeforeWrongAcc + 1,
+          "ST-10: Wrong accusation consumes exactly 1 turn", passed, failed);
+    check(engine.getDetective().getCredibility() == credBeforeWrongAcc - 5,
+          "ST-10: Wrong accusation deducts exactly 5 credibility points", passed, failed);
+
+    // Correct accusation consumes 1 turn, returns true, transitions to WIN
+    int turnsBeforeRightAcc = engine.getDetective().getTurnsUsed();
+    bool rightResult = engine.doAccuse(1); // Cook is culprit
+    check(rightResult,
+          "ST-10: doAccuse on culprit suspect returns true", passed, failed);
+    check(engine.getDetective().getTurnsUsed() == turnsBeforeRightAcc + 1,
+          "ST-10: Correct accusation consumes exactly 1 turn", passed, failed);
+
+    // Part 6: WIN chosen over LOSE when correct accusation on turn 25
+    std::cout << "\n--- Part 6: WIN Priority Over LOSE on Turn 25 ---\n";
+    engine.setForcedCulprit(1); // Cook
+    engine.beginRound("Turn25_Winner");
+
+    // Advance detective turns to exactly 24
+    while (engine.getDetective().getTurnsUsed() < 24)
+    {
+        engine.getDetective().addTurn();
+    }
+    check(engine.getDetective().getTurnsUsed() == 24,
+          "ST-10: Detective advanced to turn 24", passed, failed);
+
+    // Final turn 25 is used for the winning accusation
+    bool winAccuse = engine.doAccuse(1); // Accuse Cook
+    check(winAccuse, "ST-10: Accusation on turn 25 succeeds", passed, failed);
+    check(engine.getDetective().getTurnsUsed() == 25,
+          "ST-10: Turns used reached maxTurns (25)", passed, failed);
+
+    // evaluateEndConditions() must evaluate WIN first!
+    bool ended = engine.evaluateEndConditions();
+    check(ended, "ST-10: evaluateEndConditions() terminates game on turn 25 WIN", passed, failed);
+
+    // Inspect scoreboard to ensure WIN was recorded rather than LOSE
+    std::ifstream sbCheck(tempSBPath);
+    std::string line;
+    std::string lastRecord = "";
+    while (std::getline(sbCheck, line))
+    {
+        if (!line.empty()) lastRecord = line;
+    }
+    sbCheck.close();
+    check(lastRecord.find("Turn25_Winner|WIN|") != std::string::npos,
+          "ST-10: WIN precedence over LOSE verified in scoreboard record for turn 25", passed, failed);
+
+    // Clean up temporary files and singleton instance
+    std::remove(tempSBPath.c_str());
+    GameEngine::destroyInstance();
+
+    std::cout << "----------------------------------------\n";
+    std::cout << "  Result: " << passed << " passed, " << failed << " failed.\n";
+    std::cout << "========================================\n\n";
+
+    return failed;
+}
+
+// ------------------------------------------------------------
 // main()
 // ------------------------------------------------------------
 int main(int argc, char* argv[])
@@ -2210,6 +2515,7 @@ int main(int argc, char* argv[])
         totalFailures += runScoreBoardAndOperatorsSelfTest();
         totalFailures += runGameEngineSelfTest();
         totalFailures += runExplorationSelfTest();
+        totalFailures += runSolvingAndAccusationSelfTest();
         return (totalFailures > 0) ? 1 : 0;
     }
 
