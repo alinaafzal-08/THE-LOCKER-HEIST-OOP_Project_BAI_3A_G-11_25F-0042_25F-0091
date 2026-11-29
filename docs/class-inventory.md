@@ -1,222 +1,622 @@
 # Class Inventory — The Locker Heist
-**Binding architecture contract.  Names, visibilities, and relationships here govern every commit.**
-Last updated: Commit 11 (Alina Afzal, 25F-0042).
+**Binding architecture contract. Names, visibilities, and relationships here govern every commit.**  
+Last updated: Commit 12 (Samreen Kousar, 25F-0091).
 
 ---
 
-## Enums and Structs
+## 1. Enums and Structs
 
-### Defined in Commit 1 & Extended in Commit 7 (`heist.h`, `heist.cpp`)
+### Scoped Enums (`heist.h`)
 
-| Item | Kind | Fields / Values / Operators | Notes |
-|------|------|-----------------------------|-------|
-| `WordRow` | `enum class` | `Word1 = 0`, `Word2 = 1` | Used as array index in TileRack |
-| `GameState` | `enum class` | `Menu`, `Playing`, `Won`, `Lost`, `Exit` | Controls game-loop branching |
-| `MenuChoice` | `enum class` | `NewGame=1`, `ViewLeaderBoard=2`, `About=3`, `Rules=4`, `Exit=5` | Cast from player int input |
-| `Tile` | `struct` | `char tileLetter=' '`; `bool filled=false`; <br> `bool operator==(const Tile&) const; bool operator!=(const Tile&) const;` <br> `friend operator<<; friend operator>>;` | One cell on a TileRack or Scrabble board. `operator==` compares `tileLetter` only per manual. Stream operators print `[L]` or `[ ]`, and extract character marking filled. |
-| `Clue` | `struct` | `char clueLetter=' '`; `int cluePosition=0`; `WordRow clueRow=Word1`; <br> `bool operator==(const Clue&) const; bool operator!=(const Clue&) const;` | Letter hint discovered during investigation. `operator==` compares letter, position, and row. |
-| `Location` | `struct` | `std::string locName=""`; `char letterClueLoc=' '`; `int boardPosLoc=0`; `WordRow locRow=Word1`; `bool locSearchFlag=false`; <br> `friend operator<<; friend operator>>;` | One searchable room in the mansion. `operator<<` renders name and search status (never exposes `letterClueLoc`). `operator>>` extracts name, letter, and position. |
-
-### Implemented in Commit 2 (`heist.h`, `heist.cpp`)
-
-| Item | Kind | Fields | Notes |
-|------|------|--------|-------|
-| `RulesConfig` | `struct` | `int maxTurns=25; int startingCredibility=100; int wrongTurnPenalty=-5; int wrongWordPenalty=-10; std::string winCondition; std::string loseCondition; static RulesConfig defaultRules();` | Loaded from rules.txt; penalties stored signed negative |
-| `ClueProfile` | `struct` | `std::string culpritRole; std::string word1; std::string word2;` | One row of clue.txt (7-letter word1, 8-letter word2) |
-| `LocationRecord` | `struct` | `std::string placeName; int word1Pos; char letters[7];` | One row of locations.txt; letter column order: Cook[0]…Child[6] |
-| `CharacterRecord` | `struct` | `std::string name; std::string role; std::string nationality; int word2Pos; char letters[7]; bool isCulprit;` | One row of characters.txt; same column order; isCulprit initialized false |
+| Enum Name | Underlying Type | Enumerators & Values | Architectural Role |
+|-----------|-----------------|----------------------|-------------------|
+| `WordRow` | `int` | `Word1 = 0`<br>`Word2 = 1` | Distinguishes Word 1 (7-letter culprit role) from Word 2 (8-letter trait). Numeric values serve directly as 0-based array indices for racks and Scrabble board rows. |
+| `GameState` | `int` | `Menu`<br>`Playing`<br>`Won`<br>`Lost`<br>`Exit` | State-machine enum controlling top-level game flow transitions in `GameEngine::run()` and `GameEngine::runInGameLoop()`. |
+| `MenuChoice` | `int` | `NewGame = 1`<br>`ViewLeaderBoard = 2`<br>`About = 3`<br>`Rules = 4`<br>`Exit = 5` | Explicit integer mapping for player main menu input parsed via `ConsoleUtils::readIntInRange()`. |
 
 ---
 
-## Exception Hierarchy — Implemented in Commit 2 (Module 7)
+### Foundation & Data Record Structs (`heist.h`)
 
-All exceptions inherit from `GameException` (built from scratch, not derived from `std::exception`). Thrown by value, caught polymorphically by reference (`const GameException&`).
+#### `Tile` (`struct`)
+*One cell on a TileRack or Scrabble crossword board.*
+- Attributes:
+  - `+ tileLetter: char = ' '` (character stored on tile; `' '` if empty)
+  - `+ filled: bool = false` (true when a valid letter has been placed)
+- Methods & Operators:
+  - `+ operator==(const Tile& other) const: bool` (compares `tileLetter` only per manual Section 5.1 / Module 11)
+  - `+ operator!=(const Tile& other) const: bool`
+  - `+ friend operator<<(std::ostream& out, const Tile& tile): std::ostream&` (renders `[L]` or `[ ]`)
+  - `+ friend operator>>(std::istream& in, Tile& tile): std::istream&` (extracts char into `tileLetter`, marks `filled = true`)
+
+#### `Clue` (`struct`)
+*Letter hint discovered during investigation.*
+- Attributes:
+  - `+ clueLetter: char = ' '` (letter revealed)
+  - `+ cluePosition: int = 0` (1-based target word position)
+  - `+ clueRow: WordRow = WordRow::Word1` (target row: `Word1` or `Word2`)
+- Methods & Operators:
+  - `+ operator==(const Clue& other) const: bool` (compares letter, position, and row)
+  - `+ operator!=(const Clue& other) const: bool`
+
+#### `Location` (`struct`)
+*One searchable room in the cottage.*
+- Attributes:
+  - `+ locName: std::string = ""` (room display name)
+  - `+ letterClueLoc: char = ' '` (clue letter present here)
+  - `+ boardPosLoc: int = 0` (1-based position in Word 1)
+  - `+ locRow: WordRow = WordRow::Word1` (always Word 1 for cottage locations)
+  - `+ locSearchFlag: bool = false` (true if room has already been searched)
+- Methods & Operators:
+  - `+ friend operator<<(std::ostream& out, const Location& loc): std::ostream&` (renders room name and search status)
+  - `+ friend operator>>(std::istream& in, Location& loc): std::istream&` (extracts name, letter, position)
+
+#### `RulesConfig` (`struct`)
+*Game rule parameters parsed from rules.txt.*
+- Attributes:
+  - `+ maxTurns: int = 25`
+  - `+ startingCredibility: int = 100`
+  - `+ wrongTurnPenalty: int = -5` (signed negative)
+  - `+ wrongWordPenalty: int = -10` (signed negative)
+  - `+ winCondition: std::string = "Accuse_Correct_Culprit"`
+  - `+ loseCondition: std::string = "Credibility_Zero_Or_Turns_Exhausted"`
+- Methods:
+  - `+ static defaultRules(): RulesConfig` (safe fallback on missing or corrupt rules.txt)
+
+#### `ClueProfile` (`struct`)
+*One row of clue.txt.*
+- Attributes:
+  - `+ culpritRole: std::string = ""` (e.g., "Cook", "Guard")
+  - `+ word1: std::string = ""` (7-letter secret word)
+  - `+ word2: std::string = ""` (8-letter secret word)
+
+#### `LocationRecord` (`struct`)
+*One row of locations.txt.*
+- Attributes:
+  - `+ placeName: std::string = ""`
+  - `+ word1Pos: int = 0` (1-based index 1-7)
+  - `+ letters: char[7]` (clue letters for Cook[0]...Child[6])
+
+#### `CharacterRecord` (`struct`)
+*One row of characters.txt.*
+- Attributes:
+  - `+ name: std::string = ""`
+  - `+ role: std::string = ""`
+  - `+ nationality: std::string = ""`
+  - `+ word2Pos: int = 0` (1-based index 1-8)
+  - `+ letters: char[7]` (clue letters for Cook[0]...Child[6])
+  - `+ isCulprit: bool = false`
+
+---
+
+## 2. Exception Hierarchy (Module 7)
+
+All exceptions derive from `GameException` (built from scratch; zero dependency on `<stdexcept>` or `std::exception`). Thrown by value, caught polymorphically by `const GameException&`.
 
 ```
-GameException (protected: message, errorCode; virtual ~GameException(); getMessage(); getErrorCode(); virtual getCategory())
-├── InvalidInputException (code 101, "Invalid Input")
-├── FileNotFoundException (code 102, "File Not Found")
-├── FileCorruptException (code 103, "File Corrupt")
-├── InvalidPositionException (code 104, "Invalid Position")
-├── SlotFilledException (code 105, "Slot Filled")
-├── InvalidLetterException (code 106, "Invalid Letter")
-├── WordIncompleteException (code 107, "Word Incomplete")
-├── InvalidWordException (code 108, "Invalid Word")
-├── RackFullException (code 109, "Rack Full")
-├── RackEmptyException (code 110, "Rack Empty")
-└── InterviewRestrictedException (code 111, "Interview Restricted")
+GameException
+├── InvalidInputException
+├── FileNotFoundException
+├── FileCorruptException
+├── InvalidPositionException
+├── SlotFilledException
+├── InvalidLetterException
+├── WordIncompleteException
+├── InvalidWordException
+├── RackFullException
+├── RackEmptyException
+└── InterviewRestrictedException
 ```
 
+### Exception Class Specifications
+- `GameException`:
+  - `# message: std::string`
+  - `# errorCode: int`
+  - `+ GameException(msg: const std::string&, code: int)`
+  - `+ virtual ~GameException()`
+  - `+ virtual getMessage() const: std::string`
+  - `+ getErrorCode() const: int`
+  - `+ virtual getCategory() const: std::string` ("Game Exception")
+- `InvalidInputException` (code 101): `+ explicit InvalidInputException(msg); + getCategory() const override` ("Invalid Input")
+- `FileNotFoundException` (code 102): `+ explicit FileNotFoundException(fileName); + getCategory() const override` ("File Not Found")
+- `FileCorruptException` (code 103): `+ FileCorruptException(fileName, lineNum, detail); + getCategory() const override` ("File Corrupt")
+- `InvalidPositionException` (code 104): `+ InvalidPositionException(pos, maxPos); + getCategory() const override` ("Invalid Position")
+- `SlotFilledException` (code 105): `+ explicit SlotFilledException(pos); + getCategory() const override` ("Slot Filled")
+- `InvalidLetterException` (code 106): `+ InvalidLetterException(letter, pos); + getCategory() const override` ("Invalid Letter")
+- `WordIncompleteException` (code 107): `+ explicit WordIncompleteException(rowName); + getCategory() const override` ("Word Incomplete")
+- `InvalidWordException` (code 108): `+ explicit InvalidWordException(word); + getCategory() const override` ("Invalid Word")
+- `RackFullException` (code 109): `+ explicit RackFullException(capacity); + getCategory() const override` ("Rack Full")
+- `RackEmptyException` (code 110): `+ RackEmptyException(); + getCategory() const override` ("Rack Empty")
+- `InterviewRestrictedException` (code 111): `+ InterviewRestrictedException(name, reqCred, curCred); + getCategory() const override` ("Interview Restricted")
+
 ---
 
-## Utilities — Implemented in Commit 2, 7 & 8 (Module 6)
+## 3. Utility & Infrastructure Classes
 
-| Class | Kind | Responsibility & Methods |
-|-------|------|--------------------------|
-| `StringUtils` | `static` | `trim()`, `splitByDelimiter()`, `toUpperCase()`, `isAllLetters()`, `isSingleLetter()`, `parseInt()`, `intToString()`, `padWithZeros()`, `equalsIgnoreCase()`, `replaceChar()`, `underscoreToSpace()`, `spaceToUnderscore()`, `currentDateDDMMYY()`, `formatPersonName()`, `formatPlaceName()`. Implemented without `<cctype>`, `<algorithm>`, or `<sstream>`. |
-| `DataLoader` | `static` | Constants: `FILE_RULES`, `FILE_CLUE`, `FILE_LOCATIONS`, `FILE_CHARACTERS`, `FILE_ABOUT`, `FILE_SCOREBOARD`. Dimensions: `ROLE_COUNT=7`, `LOCATION_COUNT=7`, `CHARACTER_COUNT=8`, `WORD1_LENGTH=7`, `WORD2_LENGTH=8`. Methods: `loadRules()`, `loadClueProfiles()`, `loadLocations()`, `loadCharacters()`, `loadAboutText()`, `validateConsistency()`, `roleToColumn()`. Strictly validates data format and throws `FileNotFoundException` or `FileCorruptException`. |
-| `ScoreBoard` | `class` | `filePath; ScoreBoard(path); addScore(name, won, cred, turns, culprit, date); displayAll(out); getEntryCount(); getFilePath();`. Appends records in strict format `Detective|Result|Credibility|Turns_Left|Culprit|Date`, auto-pads turns to two digits, converts culprit spaces to underscores, renders ASCII table (underscores displayed as spaces). Associated with `GameEngine` (main owns instance, engine holds pointer). Implemented in Commit 7. |
-| `ConsoleUtils` | `static` | `clearScreen()`, `readLine(prompt)`, `readIntInRange(prompt, min, max)`, `readYesNo(prompt)`, `isInputClosed()`. Centralizes terminal I/O, EOF tracking for automated test scripts, validated numeric range entry and confirmation loops. Implemented in Commit 8. |
+### `StringUtils` (`class`, pure static)
+- Methods:
+  - `+ static trim(str: const std::string&): std::string`
+  - `+ static splitByDelimiter(line: const std::string&, delim: char, parts: std::string[], maxParts: int): int`
+  - `+ static toUpperCase(str: const std::string&): std::string`
+  - `+ static isAllLetters(str: const std::string&): bool`
+  - `+ static isSingleLetter(c: char): bool`
+  - `+ static parseInt(str: const std::string&): int`
+  - `+ static intToString(val: int): std::string`
+  - `+ static padWithZeros(val: int, width: int): std::string`
+  - `+ static equalsIgnoreCase(a: const std::string&, b: const std::string&): bool`
+  - `+ static replaceChar(str: const std::string&, oldC: char, newC: char): std::string`
+  - `+ static underscoreToSpace(str: const std::string&): std::string`
+  - `+ static spaceToUnderscore(str: const std::string&): std::string`
+  - `+ static currentDateDDMMYY(): std::string`
+  - `+ static formatPersonName(name: const std::string&): std::string`
+  - `+ static formatPlaceName(name: const std::string&): std::string`
+
+### `DataLoader` (`class`, pure static)
+- Constants:
+  - `+ static const char* const FILE_RULES` ("rules.txt")
+  - `+ static const char* const FILE_CLUE` ("clue.txt")
+  - `+ static const char* const FILE_LOCATIONS` ("locations.txt")
+  - `+ static const char* const FILE_CHARACTERS` ("characters.txt")
+  - `+ static const char* const FILE_ABOUT` ("about.txt")
+  - `+ static const char* const FILE_SCOREBOARD` ("leader/scoreBoard.txt")
+  - `+ static const int ROLE_COUNT = 7`
+  - `+ static const int LOCATION_COUNT = 7`
+  - `+ static const int CHARACTER_COUNT = 8`
+  - `+ static const int WORD1_LENGTH = 7`
+  - `+ static const int WORD2_LENGTH = 8`
+- Methods:
+  - `+ static loadRules(path: const std::string&): RulesConfig`
+  - `+ static loadClueProfiles(path: const std::string&, out: ClueProfile[], cap: int): int`
+  - `+ static loadLocations(path: const std::string&, out: LocationRecord[], cap: int): int`
+  - `+ static loadCharacters(path: const std::string&, out: CharacterRecord[], cap: int): int`
+  - `+ static loadAboutText(path: const std::string&): std::string`
+  - `+ static validateConsistency(profiles: const ClueProfile[], locs: const LocationRecord[], chars: const CharacterRecord[]): void`
+  - `+ static roleToColumn(role: const std::string&): int`
+
+### `ConsoleUtils` (`class`, pure static)
+- Attributes:
+  - `- static inputClosed: bool`
+  - `- static selfTestMode: bool`
+- Methods:
+  - `+ static clearScreen(): void`
+  - `+ static readLine(prompt: const std::string&): std::string`
+  - `+ static readIntInRange(prompt: const std::string&, minVal: int, maxVal: int): int`
+  - `+ static readYesNo(prompt: const std::string&): bool`
+  - `+ static isInputClosed(): bool`
+  - `+ static setSelfTestMode(enabled: bool): void`
+  - `+ static isSelfTestMode(): bool`
+
+### `ScoreBoard` (`class`)
+*Persistent match storage manager for leader/scoreBoard.txt.*
+- Attributes:
+  - `- filePath: std::string`
+- Methods:
+  - `+ explicit ScoreBoard(path: const std::string& = DataLoader::FILE_SCOREBOARD)`
+  - `+ addScore(name: const std::string&, won: bool, cred: int, turnsLeft: int, culprit: const std::string&, date: const std::string&): void`
+  - `+ displayAll(out: std::ostream& = std::cout) const: void`
+  - `+ getEntryCount() const: int`
+  - `+ getFilePath() const: std::string`
 
 ---
 
-## Character Hierarchy — Implemented in Commit 3 & Extended in Commit 8 & 10 (Module 3 & 9)
+## 4. Generic Container Template (`DynamicArray<T>`)
+
+### `DynamicArray<T>` (`template <typename T> class`)
+*Type-safe generic dynamically resizing contiguous heap array adhering to RAII and the Rule of Three.*
+- Attributes:
+  - `- data: T*` (heap-allocated buffer)
+  - `- capacity: int` (allocated capacity)
+  - `- size: int` (number of active elements)
+- Methods:
+  - `+ explicit DynamicArray(initialCapacity: int = 4)`
+  - `+ DynamicArray(const DynamicArray& other)` (deep copy constructor)
+  - `+ operator=(const DynamicArray& other): DynamicArray&` (deep copy assignment, self-assignment safe)
+  - `+ ~DynamicArray()` (releases `data` heap buffer)
+  - `+ push(item: const T&): void` (appends element; auto-doubles capacity when full)
+  - `+ operator[](index: int): T&` (validates `0 <= index < size`; throws `InvalidPositionException`)
+  - `+ operator[](index: int) const: const T&`
+  - `+ removeAt(index: int): void` (removes element at index, shifts remainder left)
+  - `+ clear(): void` (resets size to 0)
+  - `+ resize(newSize: int): void` (resizes buffer; initializes new elements to `T()`)
+  - `+ getSize() const: int`
+  - `+ getCapacity() const: int`
+  - `+ isEmpty() const: bool`
+- Bound Template Uses:
+  - `DynamicArray<Tile>` (used in `TileRack` and `Scrabble`)
+  - `DynamicArray<int>` (used in `TileRack` for parallel position tracking)
+  - `DynamicArray<Location>` (used in `Cottage`)
+
+---
+
+## 5. Board Models
+
+### `TileRack` (`class`)
+*Linear inventory of collected letter tiles.*
+- Attributes:
+  - `- tiles: DynamicArray<Tile>` (dynamic array of `Tile` instances)
+  - `- positions: DynamicArray<int>` (parallel dynamic array of 1-based board positions)
+  - `- capacity: int` (maximum capacity: 7 for Word 1, 8 for Word 2, 16 for combined)
+- Friends:
+  - `<<friend>> class GameEngine`
+  - `<<friend>> operator<<(std::ostream& out, const TileRack& rack): std::ostream&`
+- Methods:
+  - `- addRawTile(letter: char, position: int, isFilled: bool = true): void`
+  - `+ explicit TileRack(capacity: int = 8)`
+  - `+ TileRack(const TileRack& other)` (deep copy constructor)
+  - `+ operator=(const TileRack& other): TileRack&` (deep copy assignment)
+  - `+ ~TileRack()`
+  - `+ operator+(const TileRack& other) const: TileRack` (concatenates two racks, sorts by position using custom selection sort, inserts separator tile at pos 0)
+  - `+ getClueText() const: std::string` (space-separated letter sequence)
+  - `+ addTile(clue: const Clue&): void`
+  - `+ removeTile(index: int): void`
+  - `+ removeLast(): void`
+  - `+ clear(): void`
+  - `+ getCount() const: int`
+  - `+ getCapacity() const: int`
+  - `+ isFull() const: bool`
+  - `+ isEmpty() const: bool`
+  - `+ getLetterAt(index: int) const: char`
+  - `+ getPositionAt(index: int) const: int`
+  - `+ hasPosition(position: int) const: bool`
+  - `+ markPlaced(position: int): void`
+  - `+ isPlaced(position: int) const: bool`
+  - `+ display(out: std::ostream&) const: void`
+
+### `Scrabble` (`class`)
+*Crossword board managing 2 jagged word rows.*
+- Attributes:
+  - `- rows: DynamicArray<Tile>[2]` (`rows[0]` length 7, `rows[1]` length 8)
+  - `- rowLength: int[2]` (`{7, 8}`)
+  - `- targetWord: std::string[2]` (solution words)
+  - `- targetsLoaded: bool`
+- Friends:
+  - `<<friend>> class GameEngine`
+  - `<<friend>> operator<<(std::ostream& out, const Scrabble& scrabble): std::ostream&`
+  - `<<friend>> operator>>(std::istream& in, Scrabble& scrabble): std::istream&`
+- Methods:
+  - `+ Scrabble()`
+  - `+ Scrabble(word1: const std::string&, word2: const std::string&)`
+  - `+ Scrabble(const Scrabble& other)` (deep copy constructor)
+  - `+ operator=(const Scrabble& other): Scrabble&` (deep copy assignment)
+  - `+ ~Scrabble()`
+  - `+ loadTargetWords(word1: const std::string&, word2: const std::string&): void`
+  - `+ placeLetter(clue: const Clue&): void`
+  - `+ revealLetter(row: WordRow, position: int) const: char`
+  - `+ isRowComplete(row: WordRow) const: bool`
+  - `+ isComplete() const: bool`
+  - `+ getRowLength(row: WordRow) const: int`
+  - `+ getFilledCount(row: WordRow) const: int`
+  - `+ getRowString(row: WordRow) const: std::string`
+  - `+ getTargetWord(row: WordRow) const: std::string`
+  - `+ verifyWord(row: WordRow, typedWord: const std::string&) const: void`
+  - `+ display(out: std::ostream&) const: void`
+
+### `Cottage` (`class`)
+*Container of 7 searchable rooms.*
+- Attributes:
+  - `- locations: DynamicArray<Location>`
+- Friends:
+  - `<<friend>> class GameEngine`
+  - `<<friend>> operator<<(std::ostream& out, const Cottage& cottage): std::ostream&`
+- Methods:
+  - `+ Cottage()`
+  - `+ Cottage(records: const LocationRecord[], count: int, culpritColumn: int)`
+  - `+ Cottage(const Cottage& other)` (deep copy constructor)
+  - `+ operator=(const Cottage& other): Cottage&` (deep copy assignment)
+  - `+ ~Cottage()`
+  - `+ getLocationCount() const: int`
+  - `+ isLocationSearched(number: int) const: bool`
+  - `+ searchLocation(number: int): Clue`
+  - `+ getLocationClue(number: int) const: Clue`
+  - `+ getLocationName(number: int) const: std::string`
+  - `+ getSearchedCount() const: int`
+  - `+ allSearched() const: bool`
+  - `+ displayLocations(out: std::ostream& = std::cout) const: void`
+
+---
+
+## 6. Character Polymorphic Hierarchy (Modules 3 & 9)
 
 ```
-Character  [abstract; private: characterName, characterRole, nationality, isCulprit, liveCount; friend GameEngine; friend operator<<; friend operator>>]
-│  pure virtual: display(std::ostream&) const
-│  virtual:      getMinimumCredibility(); hasClue(); getClue(); isSuspect() (default false)
-│  static:       getLiveCount()
-│  friend:       GameEngine (access to private fields, exercised in Commit 8 to set isCulprit)
-│  friend:       operator>> (direct assignment to private characterName)
-│  friend:       operator<< (polymorphic stream output via virtual display)
-│
-├── Victim             [minCred: 80; static const MIN_CREDIBILITY_INTERVIEW = 80; overrides hasClue (true), getClue (Word2), display; inherits isSuspect() == false]
-├── Detective          [credibility, turns, dynamic string* solvedWords[2], composed TileRack locationRack (cap 7) & characterRack (cap 8); deep copy ctor & op=; Malay default; minCred: 0; inherits isSuspect() == false]
-└── Suspect            [abstract; public Character; private: letterClueChar, boardPosChar, clueRowChar; hasClue (true), getClue; overrides isSuspect() == true]
-    ├── HouseHelp      [public Suspect; minCred: 0; inherits isSuspect() == true]
-    │   ├── Cook       [public HouseHelp; minCred: 0; inherits isSuspect() == true]
-    │   ├── Guard      [public HouseHelp; minCred: 0; inherits isSuspect() == true]
-    │   └── Servant    [public HouseHelp; minCred: 0; inherits isSuspect() == true]
-    ├── BusinessRelations  [virtual public Suspect; minCred: 0; inherits isSuspect() == true]
-    ├── CloseRelations     [virtual public Suspect; minCred: 0; inherits isSuspect() == true]
-    ├── Partner        [public BusinessRelations; partnerNumber (1 or 2); static const MIN_CREDIBILITY_INTERVIEW = 50; minCred: 50; inherits isSuspect() == true]
-    ├── PA             [public BusinessRelations, public CloseRelations; diamond resolved via virtual Suspect; static const MIN_CREDIBILITY_INTERVIEW = 35; minCred: 35; inherits isSuspect() == true]
-    └── Child          [public CloseRelations; static const DEFAULT_AGE=17; static const MIN_CREDIBILITY_INTERVIEW = 75; age validated 15-19; minCred: 75; inherits isSuspect() == true]
+                     Character [Abstract]
+                    /          |         \
+                   /           |          \
+             Victim       Detective        Suspect [Abstract]
+                                         /   |    \
+                      +-----------------+    |     +----------------+
+                      |                      |                      |
+            BusinessRelations (virtual)      |            CloseRelations (virtual)
+                      |                      |                      |
+                      |                  HouseHelp                  |
+                      |                 /    |    \                 |
+                   Partner           Cook  Guard  Servant         Child
+                      |                      |                      |
+                      +------------------>  PA  <-------------------+
+                                    (Diamond Inheritance)
 ```
 
-**CharacterFactory** — `static Character* create(const CharacterRecord& record, int culpritColumn);`
-Sole polymorphic construction hub based on role strings; throws `InvalidInputException` for unknown roles.
+### Hierarchy Class Specifications
+
+#### `Character` (`class`, abstract)
+- Attributes:
+  - `- characterName: std::string`
+  - `- characterRole: std::string`
+  - `- nationality: std::string`
+  - `- isCulprit: bool`
+  - `- static liveCount: int` (active heap object tracker)
+- Friends:
+  - `<<friend>> class GameEngine`
+  - `<<friend>> operator<<(std::ostream& out, const Character& character): std::ostream&`
+  - `<<friend>> operator>>(std::istream& in, Character& character): std::istream&`
+- Methods:
+  - `+ Character(name: const std::string&, role: const std::string&, nat: const std::string&)`
+  - `+ Character(const Character& other)`
+  - `+ operator=(const Character& other): Character&`
+  - `+ virtual ~Character()` (virtual destructor ensures clean polymorphic deletion)
+  - `+ getName() const: std::string`
+  - `+ getRole() const: std::string`
+  - `+ getNationality() const: std::string`
+  - `+ getIsCulprit() const: bool`
+  - `+ virtual display(out: std::ostream&) const = 0: void` (pure virtual)
+  - `+ virtual getMinimumCredibility() const: int` (returns 0)
+  - `+ virtual hasClue() const: bool` (returns false)
+  - `+ virtual getClue() const: Clue` (returns empty Clue)
+  - `+ virtual isSuspect() const: bool` (returns false)
+  - `+ static getLiveCount(): int`
+
+#### `Victim` (`class`, extends `Character`)
+- Attributes:
+  - `- letterClueChar: char`
+  - `- boardPosChar: int`
+  - `- clueRowChar: WordRow`
+- Constants:
+  - `+ static const int MIN_CREDIBILITY_INTERVIEW = 80`
+- Methods:
+  - `+ Victim(name: const std::string&, nat: const std::string&, letter: char, pos: int)`
+  - `+ virtual ~Victim() override`
+  - `+ getLetterClue() const: char`
+  - `+ getBoardPos() const: int`
+  - `+ getClueRow() const: WordRow`
+  - `+ display(out: std::ostream&) const override: void`
+  - `+ hasClue() const override: bool` (returns true)
+  - `+ getClue() const override: Clue`
+  - `+ getMinimumCredibility() const override: int` (returns 80)
+
+#### `Detective` (`class`, extends `Character`)
+- Attributes:
+  - `- credibility: int`
+  - `- turns: int`
+  - `- solvedWords: std::string*` (dynamic array of 2 strings: `[Word1, Word2]`)
+  - `- locationRack: TileRack` (capacity 7, COMPOSITION)
+  - `- characterRack: TileRack` (capacity 8, COMPOSITION)
+- Constants:
+  - `+ static const std::string DEFAULT_NATIONALITY` ("British")
+- Friends:
+  - `<<friend>> class GameEngine`
+- Methods:
+  - `+ explicit Detective(name: const std::string& = "Sherlock", startingCred: int = 100)`
+  - `+ Detective(const Detective& other)` (deep copy constructor)
+  - `+ operator=(const Detective& other): Detective&` (deep copy assignment)
+  - `+ virtual ~Detective() override`
+  - `+ getCredibility() const: int`
+  - `+ reduceCredibility(amount: int): void`
+  - `+ addTurn(): void`
+  - `+ getTurnsUsed() const: int`
+  - `+ setSolvedWord(row: WordRow, word: const std::string&): void`
+  - `+ getSolvedWord(row: WordRow) const: std::string`
+  - `+ isRowSolved(row: WordRow) const: bool`
+  - `+ areBothSolved() const: bool`
+  - `+ collectClue(clue: const Clue&): void`
+  - `+ getRack(row: WordRow) const: const TileRack&`
+  - `+ getRack(row: WordRow): TileRack&`
+  - `+ displayRacks(out: std::ostream& = std::cout) const: void`
+  - `+ display(out: std::ostream&) const override: void`
+
+#### `Suspect` (`class`, abstract, extends `Character`)
+- Attributes:
+  - `- letterClueChar: char`
+  - `- boardPosChar: int`
+  - `- clueRowChar: WordRow`
+- Methods:
+  - `+ Suspect(name: const std::string&, role: const std::string&, nat: const std::string&, letter: char = ' ', pos: int = 0)`
+  - `+ virtual ~Suspect() override`
+  - `+ getLetterClue() const: char`
+  - `+ setLetterClue(c: char): void`
+  - `+ getBoardPos() const: int`
+  - `+ setBoardPos(p: int): void`
+  - `+ getClueRow() const: WordRow`
+  - `+ setClueRow(r: WordRow): void`
+  - `+ hasClue() const override: bool`
+  - `+ getClue() const override: Clue`
+  - `+ isSuspect() const override: bool` (returns true)
+  - `+ display(out: std::ostream&) const override = 0: void` (pure virtual)
+
+#### `BusinessRelations` (`class`, extends `virtual public Suspect`)
+- Methods:
+  - `+ BusinessRelations(name, role, nat, letter, pos)`
+  - `+ virtual ~BusinessRelations() override`
+  - `+ display(out: std::ostream&) const override: void`
+
+#### `CloseRelations` (`class`, extends `virtual public Suspect`)
+- Methods:
+  - `+ CloseRelations(name, role, nat, letter, pos)`
+  - `+ virtual ~CloseRelations() override`
+  - `+ display(out: std::ostream&) const override: void`
+
+#### `HouseHelp` (`class`, extends `public Suspect`)
+- Methods:
+  - `+ HouseHelp(name, role, nat, letter, pos)`
+  - `+ virtual ~HouseHelp() override`
+  - `+ getMinimumCredibility() const override: int` (returns 0)
+  - `+ display(out: std::ostream&) const override: void`
+
+#### `Cook` (`class`, extends `public HouseHelp`)
+- Methods:
+  - `+ Cook(name: const std::string&, nat: const std::string&, letter: char, pos: int)`
+  - `+ virtual ~Cook() override`
+  - `+ display(out: std::ostream&) const override: void`
+
+#### `Guard` (`class`, extends `public HouseHelp`)
+- Methods:
+  - `+ Guard(name: const std::string&, nat: const std::string&, letter: char, pos: int)`
+  - `+ virtual ~Guard() override`
+  - `+ display(out: std::ostream&) const override: void`
+
+#### `Servant` (`class`, extends `public HouseHelp`)
+- Methods:
+  - `+ Servant(name: const std::string&, nat: const std::string&, letter: char, pos: int)`
+  - `+ virtual ~Servant() override`
+  - `+ display(out: std::ostream&) const override: void`
+
+#### `Partner` (`class`, extends `public BusinessRelations`)
+- Attributes:
+  - `- partnerNumber: int` (1 or 2)
+- Constants:
+  - `+ static const int MIN_CREDIBILITY_INTERVIEW = 50`
+- Methods:
+  - `+ Partner(name: const std::string&, nat: const std::string&, number: int, letter: char, pos: int)`
+  - `+ virtual ~Partner() override`
+  - `+ getPartnerNumber() const: int`
+  - `+ getMinimumCredibility() const override: int` (returns 50)
+  - `+ display(out: std::ostream&) const override: void`
+
+#### `PA` (`class`, extends `public BusinessRelations`, `public CloseRelations`)
+*Resolves Diamond Inheritance over virtual base class `Suspect`.*
+- Constants:
+  - `+ static const int MIN_CREDIBILITY_INTERVIEW = 35`
+- Methods:
+  - `+ PA(name: const std::string&, nat: const std::string&, letter: char, pos: int)`
+  - `+ virtual ~PA() override`
+  - `+ getMinimumCredibility() const override: int` (returns 35)
+  - `+ display(out: std::ostream&) const override: void`
+
+#### `Child` (`class`, extends `public CloseRelations`)
+- Attributes:
+  - `- age: int`
+- Constants:
+  - `+ static const int DEFAULT_AGE = 17`
+  - `+ static const int MIN_CREDIBILITY_INTERVIEW = 75`
+- Methods:
+  - `+ Child(name: const std::string&, nat: const std::string&, letter: char, pos: int, age: int = DEFAULT_AGE)`
+  - `+ virtual ~Child() override`
+  - `+ getAge() const: int`
+  - `+ getMinimumCredibility() const override: int` (returns 75)
+  - `+ display(out: std::ostream&) const override: void`
+
+#### `CharacterFactory` (`class`, pure static)
+- Methods:
+  - `+ static create(record: const CharacterRecord&, culpritColumn: int): Character*`
 
 ---
 
-## Game Engine & Architecture — Implemented in Commit 8 & Extended in Commit 9 & 10 (Modules 2, 12, 13, 14)
+## 7. Game Engine Singleton (Modules 2 & 12)
 
-### `GameEngine` (Singleton Pattern)
-
-`GameEngine` controls the full game cycle: main menu navigation, round initialization, culprit selection, location visits, character interviews, word formation, suspect accusations, and game-ending evaluations.
-
-- **Singleton Lifetime**: Private constructor and destructor; copy constructor and assignment operator deleted (`= delete`). Accessed globally via `GameEngine::getInstance()`. Cleanly destroyed via `GameEngine::destroyInstance()` before stack variables in `main()` are unwound.
-- **Relationships**:
-  - **COMPOSITION**: Engine directly owns and manages the lifecycle of:
-    - `Detective detective` (investigator state and racks)
-    - `Cottage cottage` (mansion rooms and clue state)
-    - `Scrabble scrabble` (two-row crossword clue grid)
-    - `TileRack combinedClue` (merged rack capacity 16 = 7 + 1 + 8)
-    - `Character* cast[8]` (polymorphic array of 8 heap-allocated characters, deleted in engine dtor)
-  - **ASSOCIATION**: Engine holds a pointer `ScoreBoard* scoreBoard` passed via `attachScoreBoard(&scoreBoard)` from `main()`. The engine queries and displays the leaderboard but never deletes the scoreboard instance.
-- **Key Methods**:
-  - `void run()`: Top-level menu loop (New Game, Leaderboard, About, Rules, Exit). Catches `GameException` gracefully without crashing.
-  - `void beginRound(const std::string& detectiveName)`: Loads data files, validates consistency, selects culprit (forced or `rand() % 7`), constructs cast via `CharacterFactory`, sets `isCulprit` on the culprit suspect via friend access, builds Cottage and Scrabble models, initializes Detective.
-  - `void setForcedCulprit(int oneToSeven)`: Sets predetermined culprit column (1=Cook ... 7=Child) for automated testing. Throws `InvalidInputException` for out-of-range values.
-  - `Clue doVisit(int locationNumber)`: Pure exploration logic without console I/O. First visit searches room, adds clue to detective rack, places tile on Scrabble board, consumes 1 turn. Repeat visit returns clue without re-placing and penalizes 1 turn and -5 credibility.
-  - `Clue doInterview(int characterNumber)`: Pure interview logic. Polymorphically checks `getMinimumCredibility()`; if below requirement, penalizes 1 turn and -5 cred and throws `InterviewRestrictedException`. First interview collects clue, places tile on Scrabble, marks interviewed, consumes 1 turn. Repeat interview returns clue and applies wrong step.
-  - `void applyWrongStep()`: Consumes 1 turn and applies magnitude of `wrongTurnPenalty` (-5 -> 5 points) to detective credibility.
-  - `void doFormWord(WordRow row, const std::string& typedWord)`: Pure word-solving logic (Module 14, Commit 10). Pre-checks: throws `InvalidInputException` if already solved; throws `WordIncompleteException` if row is incomplete (both 0 cost). Consumes 1 turn. Calls `scrabble.verifyWord`; on mismatch, deducts 10 credibility (`wrongWordPenalty`) and rethrows `InvalidWordException`. On success, records solved uppercase word in detective; when both rows are solved, merges racks into `combinedClue` and calls `printBothWordsSolvedMessage()`.
-  - `bool doAccuse(int suspectNumber)`: Pure accusation logic (Module 14, Commit 10). Validates suspect 1 to 7 via `isSuspect()` (throws `InvalidPositionException` if invalid). Consumes 1 turn. If accused is culprit, sets `state = GameState::Won` and returns true. If innocent, deducts 5 credibility (`wrongTurnPenalty`) and returns false.
-  - `Character* getSuspect(int suspectNumber) const`: Validates and returns pointer to suspect 1 to 7 in `cast[]` filtered by `isSuspect()`.
-  - `const TileRack& getCombinedClue() const`: Read-only getter for the merged clue rack.
-  - `void printBothWordsSolvedMessage()`: Prints formatted reveal text: `Both words solved: <W1> + <W2> = <Nationality> -> <Role> is Culprit!` followed by `Combined clue: <Text>`.
-  - `bool evaluateEndConditions()`: Evaluates WIN condition first (`state == GameState::Won`); calls `finishGame(true)` and returns true. If not won, evaluates LOSE condition (`credibility <= 0 || turnsUsed >= maxTurns`); calls `finishGame(false)` and returns true. Returns false if round continues. Ensures winning accusation on turn 25 awards a WIN over turn exhaustion (Rule D8).
-  - `void finishGame(bool won)`: Concludes round, prints result banner (`<Name> WIN!` or `<Name> LOSE!`), reveals culprit role and formatted person name, appends record to ScoreBoard, clears screen, and resets state to `GameState::Menu`.
-  - `bool isCharacterInterviewed(int characterNumber) const`: Status accessor for character interview state.
-  - Interactive UI Handlers: `handleVisitLocation()`, `handleInterviewPerson()`, `handleFormWord()`, `handleAccuse()`, `runInGameLoop()` (full 6-option in-game menu).
-  - `static std::string sanitiseName(const std::string& raw, char spaceReplacement)`: Validates length (1-20), rejects pipe '|' and control characters, replaces spaces with user-chosen character.
-  - `static RulesConfig loadRulesOrDefaults(const std::string& path, bool& usedDefaults)`: Loads rules or safely falls back to defaults on file missing/corrupt.
-  - Getters: `getCulpritColumn()`, `getCharacter(i)`, `getScrabble()`, `getCottage()`, `getDetective()`, `getRules()`, `getCombinedClue()`.
-
----
-
-## Generic Container Template — Implemented in Commit 6 (Module 8)
-
-| Class | Kind | Fields & Methods | Notes |
-|-------|------|------------------|-------|
-| `DynamicArray<T>` | Class Template | `T* data; int capacity; int size;` <br> `DynamicArray(int cap = 4); DynamicArray(const DynamicArray&); DynamicArray& operator=(const DynamicArray&); ~DynamicArray();` <br> `push(item); operator[](idx); removeAt(idx); clear(); resize(newSize); getSize(); getCapacity(); isEmpty();` | Type-safe generic heap buffer template. Eliminates repeated manual `new[]`/`delete[]` across domain containers. Reallocates with power-of-two growth; bounds-checked indexing throws `InvalidPositionException`. |
-
----
-
-## Board and Container Classes — Refactored in Commit 6 & Extended in Commit 7 (Module 4, 5, 8, & 11)
-
-| Class | Kind | Fields & Methods | Notes |
-|-------|------|------------------|-------|
-| `TileRack` | Dynamic Container | `DynamicArray<Tile> tiles; DynamicArray<int> positions; int capacity;` <br> `TileRack(int cap); ~TileRack(); TileRack(const TileRack&); TileRack& operator=(const TileRack&);` <br> `addTile(); removeTile(); removeLast(); markPlaced(); isPlaced(); hasPosition(); getCapacity(); getCount(); isEmpty(); isFull(); clear(); display();` <br> `operator+(other); getClueText(); addRawTile(); friend operator<<;` | Refactored in C6 to use `DynamicArray<Tile>` and `DynamicArray<int>`. In C7, added `operator+` (custom selection sort by board position, separator space tile at pos 0, deep copy) and `getClueText()` for combined clue string. Friend of `GameEngine`. |
-| `Scrabble` | Dynamic Jagged Board | `DynamicArray<Tile> rows[2]; int rowLength[2]; std::string targetWord[2]; bool targetsLoaded;` <br> `Scrabble(); Scrabble(string w1, string w2); ~Scrabble(); Scrabble(const Scrabble&); Scrabble& operator=(const Scrabble&);` <br> `loadTargetWords(); placeLetter(); revealLetter(); verifyWord(); isRowComplete(); isComplete(); getRowLength(); getRowString(); display(); friend operator<<; friend operator>>;` | Refactored in C6 to two `DynamicArray<Tile>` rows (`rows[0]` resized to 7, `rows[1]` resized to 8). In C7, `placeLetter` uses `Tile::operator==`; added friend stream extraction `operator>>` and insertion `operator<<`. |
-| `Cottage` | Dynamic Container | `DynamicArray<Location> locations;` <br> `Cottage(); Cottage(const LocationRecord records[], int count, int culpritColumn); ~Cottage(); Cottage(const Cottage&); Cottage& operator=(const Cottage&);` <br> `getLocationCount(); isLocationSearched(num); searchLocation(num); getLocationClue(num); getLocationName(num); getSearchedCount(); allSearched(); displayLocations(); friend operator<<;` | Refactored in C6 to `DynamicArray<Location>` (stores `Location` structs by value). Original C5 raw dynamic pointer array `Location**` preserved in single-line comments. Aggregation relationship with `Location[]` (Decision R16). |
-
----
-
-## Relationships Summary
-
-| Relationship | Between | Type |
-|-------------|---------|------|
-| Owns | GameEngine → Detective | Composition |
-| Owns | GameEngine → Cottage | Composition |
-| Owns | GameEngine → Scrabble | Composition |
-| Owns | GameEngine → TileRack (combined clue) | Composition |
-| Owns | GameEngine → Character* [8] | Composition |
-| Owns | Detective → TileRack [2] | Composition |
-| Uses | Cottage → Location[] | Aggregation |
-| Uses | TileRack → Tile[] | Aggregation |
-| Uses | Scrabble → Tile rows | Aggregation |
-| Points to | GameEngine → ScoreBoard | Association (main() owns ScoreBoard) |
-| Uses | GameEngine → GameException | Dependency |
-| Uses | DataLoader → GameException | Dependency |
-| Uses | Scrabble → Clue | Dependency |
-| Access | GameEngine ↔ Character | Friend (exercised in Commit 8) |
-| Output | operator<< for Tile, Character, Location, TileRack, Scrabble, Cottage | Friend function |
-| Input | operator>> for Tile, Character, Location, Scrabble | Friend function |
-| Merge | TileRack + TileRack → TileRack | Operator overloading (Module 11) |
-| Equality | Tile == Tile, Clue == Clue | Operator overloading (Module 11) |
-| Pattern | GameEngine | Singleton |
-| Inheritance | PA | Diamond (BusinessRelations + CloseRelations, both virtual public Suspect) |
-| Output | operator<< for Tile, Character, Location, TileRack, Scrabble, Cottage | Friend function |
-| Pattern | GameEngine | Singleton |
-| Inheritance | PA | Diamond (BusinessRelations + CloseRelations, both virtual public Suspect) |
+### `GameEngine` (`class`, Singleton)
+- Attributes:
+  - `- static instance: GameEngine*`
+  - `- detective: Detective` (COMPOSITION)
+  - `- cottage: Cottage` (COMPOSITION)
+  - `- scrabble: Scrabble` (COMPOSITION)
+  - `- combinedClue: TileRack` (capacity 16, COMPOSITION)
+  - `- cast: Character*[8]` (COMPOSITION; array of 8 owned heap pointers)
+  - `- scoreBoard: ScoreBoard*` (ASSOCIATION; owned externally by `main()`)
+  - `- rules: RulesConfig`
+  - `- state: GameState`
+  - `- culpritColumn: int` (0-based: 0=Cook...6=Child)
+  - `- forcedCulpritColumn: int` (-1 = random, 0-6 = forced)
+  - `- profiles: ClueProfile[7]`
+  - `- locationRecords: LocationRecord[7]`
+  - `- characterRecords: CharacterRecord[8]`
+  - `- interviewed: bool[8]`
+- Constants:
+  - `+ static const int MAX_DETECTIVE_NAME_LEN = 20`
+  - `+ static const int CAST_SIZE = 8`
+- Private Methods:
+  - `- GameEngine()`
+  - `- ~GameEngine()`
+  - `- GameEngine(const GameEngine&) = delete`
+  - `- operator=(const GameEngine&) = delete`
+  - `- showMainMenu(): void`
+  - `- handleNewGame(): void`
+  - `- runInGameLoop(): void`
+  - `- handleVisitLocation(): void`
+  - `- handleInterviewPerson(): void`
+  - `- handleFormWord(): void`
+  - `- handleAccuse(): void`
+  - `- printBothWordsSolvedMessage(): void`
+  - `- showRules(): void`
+  - `- showAbout(): void`
+  - `- showLeaderboard(): void`
+  - `- askDetectiveName(): std::string`
+- Public Methods:
+  - `+ static getInstance(): GameEngine&`
+  - `+ static destroyInstance(): void`
+  - `+ attachScoreBoard(sb: ScoreBoard*): void`
+  - `+ run(): void`
+  - `+ beginRound(detectiveName: const std::string&): void`
+  - `+ setForcedCulprit(oneToSeven: int): void`
+  - `+ doVisit(locationNumber: int): Clue`
+  - `+ doInterview(characterNumber: int): Clue`
+  - `+ applyWrongStep(): void`
+  - `+ evaluateEndConditions(): bool`
+  - `+ finishGame(won: bool): void`
+  - `+ isCharacterInterviewed(characterNumber: int) const: bool`
+  - `+ doFormWord(row: WordRow, typedWord: const std::string&): void`
+  - `+ doAccuse(suspectNumber: int): bool`
+  - `+ getSuspect(suspectNumber: int) const: Character*`
+  - `+ static sanitiseName(raw: const std::string&, spaceReplacement: char): std::string`
+  - `+ static loadRulesOrDefaults(path: const std::string&, usedDefaults: bool&): RulesConfig`
+  - `+ getCulpritColumn() const: int`
+  - `+ getCharacter(i: int) const: const Character*`
+  - `+ getScrabble() const: const Scrabble&`
+  - `+ getCottage() const: const Cottage&`
+  - `+ getDetective() const: const Detective&`
+  - `+ getDetective(): Detective&`
+  - `+ getRules() const: const RulesConfig&`
+  - `+ getCombinedClue() const: const TileRack&`
 
 ---
 
-## Commit 11 Hardening & End-to-End Test Suite
+## 8. Complete Relationships Table for UML Diagram
 
-### Hardening & Exception Flow Architecture (Decisions R10, R12)
-- **Fatal Exception Propagation**: If required game data files (`clue.txt`, `locations.txt`, `characters.txt`) are missing or corrupt, or if an unknown character role is loaded during `GameEngine::handleNewGame()`, the exceptions (`FileNotFoundException`, `FileCorruptException`, `InvalidInputException`) propagate past the `GameEngine::run()` menu loop directly into `main()`.
-- **Clean Termination in `main()`**: `main()` catches `const GameException& ex`, reports `Fatal data error: <message>`, destroys the `GameEngine` singleton cleanly via `GameEngine::destroyInstance()`, and exits with code 1.
-- **Graceful Non-Fatal Degraded Modes**:
-  - `about.txt` missing: caught inline in `GameEngine::showAbout()`, reports `About file not found.` and menu remains active (exit code 0).
-  - `rules.txt` missing/corrupt: caught in `GameEngine::loadRulesOrDefaults()`, emits `[WARNING] rules.txt could not be loaded -- using default rules.` and plays with defaults (25 turns, 100 cred, -5, -10) (exit code 0).
-  - `scoreBoard.txt` missing: caught inline in `GameEngine::showLeaderboard()`, displays note that no scores are recorded yet and menu remains active (exit code 0).
-  - `scoreBoard.txt` corrupt: caught inline in `GameEngine::showLeaderboard()`, emits `[WARNING] Scoreboard file is corrupt:` and menu remains active (exit code 0).
-- **RNG Seeding Hardening**: `GameEngine` constructor seeds `srand()` combining `std::time(nullptr)` with process ASLR stack address and clock ticks, ensuring rapid repeated unseeded runs in test suites achieve diverse pseudo-random culprit distributions (proven >= 3 distinct roles across 25 games; achieved 7/7).
-
-### End-to-End (E2E) Test Suite (E2E-01 to E2E-19)
-| Suite ID | Description | Primary Verification |
-|----------|-------------|----------------------|
-| `E2E-01` | Main Menu Navigation | About, Rules, Leaderboard, Exit options |
-| `E2E-02` | Detective Name Validation | Empty string, length > 20, pipe '|' forbidden, space substitution dialog |
-| `E2E-03` | Random Distribution & Forced Culprits | 25 unseeded games verify >= 3 distinct culprit roles + deterministic culprits 1-7 |
-| `E2E-04` | Location Search Mechanics | First visit, repeat-N, repeat-Y, zero turn consumption on cancel |
-| `E2E-05` | Suspect Interview Mechanics | First interview, repeat-N, repeat-Y, zero turn consumption on cancel |
-| `E2E-06` | Polymorphic Interview Restrictions | Minimum credibility thresholds (Victim 80, Partner 50, PA 35, Child 75, House Help 0) |
-| `E2E-07` | Clue Collection & Board Display | Location TileRack (Word 1), Character TileRack (Word 2), Scrabble board display |
-| `E2E-08` | Word Formation Mechanics | Incomplete row prevention, wrong word penalty (-10 cred, 1 turn), correct word solving |
-| `E2E-09` | Full Winning Walkthroughs (Culprits 1-7) | 18-turn winning paths for Cook, Guard, Servant, Partner 1, Partner 2, PA, Child |
-| `E2E-10` | Wrong Then Correct Accusation | Wrong accusation (-5 cred, 1 turn) followed by correct accusation and WIN |
-| `E2E-11` | Game Over by Zero Credibility | Rapid credibility loss leads to game over LOSE screen and scoreboard entry |
-| `E2E-12` | Game Over by Turn Limit (25) | Exhausting 25 turns without accusation leads to game over LOSE screen |
-| `E2E-13` | Arithmetic & Free Board View | Turn counter and credibility arithmetic verification; board view is 0 turns & 0 cred |
-| `E2E-14` | ScoreBoard Match Format | Format check: `Detective\|Result\|Credibility\|Turns_Left\|Culprit\|Date` |
-| `E2E-15` | Missing Files Audit | Isolated sandbox audit: fatal for clue, locations, characters; inline fallback for about, scoreBoard |
-| `E2E-16` | Corrupt Files & CRLF Audit | Isolated sandbox audit: corrupt headers, short rows, unknown roles, cross-file mismatch, CRLF |
-| `E2E-17` | Comprehensive Invalid Input & EOF | Empty lines, spaces, letters, negatives, zero, out-of-range, 500-char lines consume 0 turns/cred |
-| `E2E-18` | Mid-Game Quit LOSE Record | Mid-game quit confirms LOSE, records to scoreBoard.txt, returns to menu |
-| `E2E-19` | Rules Fallback Audit | Missing and non-numeric rules.txt gracefully fallback to default rules with warning |
-
----
-
-## Visibility Quick-Reference
-
-- `Character` data members (name, role, nationality, isCulprit): **private**; accessible via `friend class GameEngine`
-- Word-2 attributes in `Character` subclasses: **private** with public getters (Decision R14)
-- `GameEngine` constructor: **private** (Singleton)
-- `CharacterFactory::create`: **public static**
-- `DataLoader` and `StringUtils` members: **public static**
-- `GameException` data members: **protected**
+| Source Class | Target Class | UML Relationship Type | Arrow Notation | Multiplicity | Description |
+|--------------|--------------|-----------------------|----------------|--------------|-------------|
+| `Victim` | `Character` | Inheritance | `──▷` (`<\|--`) | 1 : 1 | Victim is-a Character |
+| `Detective` | `Character` | Inheritance | `──▷` (`<\|--`) | 1 : 1 | Detective is-a Character |
+| `Suspect` | `Character` | Inheritance | `──▷` (`<\|--`) | 1 : 1 | Suspect is-a Character (abstract) |
+| `BusinessRelations` | `Suspect` | Virtual Inheritance | `──▷` (`<\|-- <<virtual>>`) | 1 : 1 | Virtual base class prevents duplicate subobjects |
+| `CloseRelations` | `Suspect` | Virtual Inheritance | `──▷` (`<\|-- <<virtual>>`) | 1 : 1 | Virtual base class prevents duplicate subobjects |
+| `HouseHelp` | `Suspect` | Inheritance | `──▷` (`<\|--`) | 1 : 1 | HouseHelp is-a Suspect |
+| `Cook` | `HouseHelp` | Inheritance | `──▷` (`<\|--`) | 1 : 1 | Cook is-a HouseHelp |
+| `Guard` | `HouseHelp` | Inheritance | `──▷` (`<\|--`) | 1 : 1 | Guard is-a HouseHelp |
+| `Servant` | `HouseHelp` | Inheritance | `──▷` (`<\|--`) | 1 : 1 | Servant is-a HouseHelp |
+| `Partner` | `BusinessRelations` | Inheritance | `──▷` (`<\|--`) | 1 : 1 | Partner is-a BusinessRelations |
+| `Child` | `CloseRelations` | Inheritance | `──▷` (`<\|--`) | 1 : 1 | Child is-a CloseRelations |
+| `PA` | `BusinessRelations` | Multiple Inheritance | `──▷` (`<\|--`) | 1 : 1 | PA inherits business relationship branch |
+| `PA` | `CloseRelations` | Multiple Inheritance | `──▷` (`<\|--`) | 1 : 1 | PA inherits personal relationship branch |
+| `GameEngine` | `Detective` | Composition | `◆──` (`*--`) | 1 : 1 | GameEngine owns and manages Detective |
+| `GameEngine` | `Cottage` | Composition | `◆──` (`*--`) | 1 : 1 | GameEngine owns and rebuilds Cottage |
+| `GameEngine` | `Scrabble` | Composition | `◆──` (`*--`) | 1 : 1 | GameEngine owns and rebuilds Scrabble |
+| `GameEngine` | `TileRack` | Composition | `◆──` (`*--`) | 1 : 1 | GameEngine owns `combinedClue` TileRack |
+| `GameEngine` | `Character` | Composition | `◆──` (`*--`) | 1 : 8 | GameEngine owns `cast[8]` heap pointers |
+| `Detective` | `TileRack` | Composition | `◆──` (`*--`) | 1 : 2 | Detective owns `locationRack` and `characterRack` |
+| `TileRack` | `DynamicArray<Tile>` | Composition | `◆──` (`*--`) | 1 : 1 | TileRack contains dynamic array of tiles |
+| `TileRack` | `DynamicArray<int>` | Composition | `◆──` (`*--`) | 1 : 1 | TileRack contains dynamic array of positions |
+| `Scrabble` | `DynamicArray<Tile>` | Composition | `◆──` (`*--`) | 1 : 2 | Scrabble contains two dynamic array rows |
+| `Cottage` | `DynamicArray<Location>` | Composition | `◆──` (`*--`) | 1 : 1 | Cottage contains dynamic array of locations |
+| `Cottage` | `Location` | Aggregation | `◇──` (`o--`) | 1 : 7 | Cottage aggregates 7 mansion rooms |
+| `TileRack` | `Tile` | Aggregation | `◇──` (`o--`) | 1 : 0..* | TileRack aggregates Tile letter cells |
+| `Scrabble` | `Tile` | Aggregation | `◇──` (`o--`) | 1 : 15 | Scrabble aggregates 15 total Tile cells (7+8) |
+| `GameEngine` | `ScoreBoard` | Association | `──>` (`-->`) | 1 : 0..1 | `scoreBoard` pointer owned by `main()`, attached to engine |
+| `GameEngine` | `GameException` | Dependency | `- - >` (`..>`) | * : * | Catches and propagates exception hierarchy |
+| `DataLoader` | `GameException` | Dependency | `- - >` (`..>`) | * : * | Throws FileNotFound, FileCorrupt, InvalidInput |
+| `CharacterFactory` | `Character` | Dependency | `- - >` (`..>`) | 1 : 1 | Factory creates concrete Character instances |
+| `Scrabble` | `Clue` | Dependency | `- - >` (`..>`) | * : * | `placeLetter(Clue)` method consumes Clue |
+| `Cottage` | `Clue` | Dependency | `- - >` (`..>`) | * : * | `searchLocation()` returns Clue |
+| `GameEngine` | `Character` | Friend | `- - >` (`..> <<friend>>`) | 1 : 8 | Friend access to Character private attributes |
+| `GameEngine` | `TileRack` | Friend | `- - >` (`..> <<friend>>`) | 1 : * | Friend access to `addRawTile` |
+| `GameEngine` | `Scrabble` | Friend | `- - >` (`..> <<friend>>`) | 1 : 1 | Friend access to Scrabble internals |
+| `GameEngine` | `Cottage` | Friend | `- - >` (`..> <<friend>>`) | 1 : 1 | Friend access to Cottage internals |
+| `DynamicArray<T>` | `Tile` | Template Binding | `- - >` (`..> <<bind<Tile>>>`) | 1 : * | Instantiated as `DynamicArray<Tile>` |
+| `DynamicArray<T>` | `int` | Template Binding | `- - >` (`..> <<bind<int>>>`) | 1 : * | Instantiated as `DynamicArray<int>` |
+| `DynamicArray<T>` | `Location` | Template Binding | `- - >` (`..> <<bind<Location>>>`) | 1 : * | Instantiated as `DynamicArray<Location>` |

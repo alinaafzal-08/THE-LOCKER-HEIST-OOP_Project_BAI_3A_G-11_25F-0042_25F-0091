@@ -201,7 +201,7 @@ Word 2: [ ] [ ] [ ] [ ] [ ] [ ] [ ] [ ]
 |  DetectiveSamreen LOSE!                                    |
 +============================================================+
 
-  Final credibility: 100 || Turns used: 0 || Culprit: Guard Mr. Lukas
+  Final credibility: 100 || Turns used: 0 || Culprit: PA Mr. Jad
 
   Press Enter to return to main menu...
 +============================================================+

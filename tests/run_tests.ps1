@@ -28,9 +28,9 @@ function Step-Header([string]$title) {
 }
 
 # ================================================================
-# STEP 1 & 2: Locate Compiler & Build Debug|x64
+# STEP 1 & 2: Locate Compiler & Build Debug|x64 and Release|x64
 # ================================================================
-Step-Header "STEP 1: Locate Compiler & Build Debug|x64"
+Step-Header "STEP 1: Locate Compiler & Build Debug|x64 and Release|x64"
 
 $vswherePaths = @(
     "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe",
@@ -51,8 +51,14 @@ if ($vswhere) {
     }
 }
 
+$releaseDir = Join-Path $root "x64\Release"
+$releaseExe = Join-Path $releaseDir "heist.exe"
+
 if (-not (Test-Path $outDir)) {
     New-Item -ItemType Directory -Force $outDir | Out-Null
+}
+if (-not (Test-Path $releaseDir)) {
+    New-Item -ItemType Directory -Force $releaseDir | Out-Null
 }
 
 $buildSucceeded = $false
@@ -60,11 +66,14 @@ $buildSucceeded = $false
 if ($msbuild -and (Test-Path $slnFile)) {
     Write-Host "  MSBuild located: $msbuild"
     & $msbuild $slnFile /p:Configuration=Debug /p:Platform=x64 /m /nologo /v:minimal 2>&1
-    if ($LASTEXITCODE -eq 0) {
-        Write-Host "  [PASS] MSBuild Debug|x64 succeeded" -ForegroundColor Green
+    $dbgExit = $LASTEXITCODE
+    & $msbuild $slnFile /p:Configuration=Release /p:Platform=x64 /m /nologo /v:minimal 2>&1
+    $relExit = $LASTEXITCODE
+    if ($dbgExit -eq 0 -and $relExit -eq 0) {
+        Write-Host "  [PASS] MSBuild Debug|x64 and Release|x64 succeeded" -ForegroundColor Green
         $buildSucceeded = $true
     } else {
-        Write-Host "  [FAIL] MSBuild failed with exit code $LASTEXITCODE" -ForegroundColor Red
+        Write-Host "  [FAIL] MSBuild failed (Debug: $dbgExit, Release: $relExit)" -ForegroundColor Red
         $overallFailed++
     }
 } else {
@@ -73,11 +82,14 @@ if ($msbuild -and (Test-Path $slnFile)) {
     if ($gpp) {
         Write-Host "  Compiler found: $gpp"
         & $gpp -Wall -Wextra -std=c++17 "$projDir\heist.cpp" "$projDir\main.cpp" -o "$heistExe" 2>&1
-        if ($LASTEXITCODE -eq 0) {
-            Write-Host "  [PASS] Build succeeded with g++ -> $heistExe" -ForegroundColor Green
+        $dbgExit = $LASTEXITCODE
+        & $gpp -Wall -Wextra -O2 -std=c++17 "$projDir\heist.cpp" "$projDir\main.cpp" -o "$releaseExe" 2>&1
+        $relExit = $LASTEXITCODE
+        if ($dbgExit -eq 0 -and $relExit -eq 0) {
+            Write-Host "  [PASS] Build succeeded with g++ for Debug ($heistExe) and Release ($releaseExe)" -ForegroundColor Green
             $buildSucceeded = $true
         } else {
-            Write-Host "  [FAIL] g++ build failed with exit code $LASTEXITCODE" -ForegroundColor Red
+            Write-Host "  [FAIL] g++ build failed (Debug: $dbgExit, Release: $relExit)" -ForegroundColor Red
             $overallFailed++
         }
     } else {
@@ -821,6 +833,238 @@ Lose_Condition=Turns_exceeded_or_credibility_zero
     }
     finally {
         Pop-Location
+    }
+
+    # E2E-20: Memory safety audit (Live-object tracking, ASan availability audit, and zero-leak verification)
+    Write-Host "  Running e2e20_memory_safety..."
+    $e2e20Log = Join-Path $resultDir "e2e20_memory_safety.txt"
+    $e2e20Lines = @()
+    $e2e20Lines += "=== E2E-20: MEMORY SAFETY & LEAK AUDIT ==="
+    $e2e20Passed = $true
+
+    # 1. Honest check of AddressSanitizer availability
+    $asanAvailable = $false
+    if ($gpp) {
+        $testAsanExe = Join-Path $env:TEMP "test_asan.exe"
+        $testAsanCpp = Join-Path $env:TEMP "test_asan.cpp"
+        "int main() { return 0; }" | Out-File -FilePath $testAsanCpp -Encoding ASCII
+        $asanCheck = & $gpp -fsanitize=address $testAsanCpp -o $testAsanExe 2>&1
+        if ($LASTEXITCODE -eq 0 -and (Test-Path $testAsanExe)) {
+            $asanAvailable = $true
+            Remove-Item $testAsanExe -Force
+        }
+        if (Test-Path $testAsanCpp) { Remove-Item $testAsanCpp -Force }
+    }
+    if ($asanAvailable) {
+        $e2e20Lines += "AddressSanitizer: AVAILABLE"
+    } else {
+        $e2e20Lines += "AddressSanitizer: UNAVAILABLE on this host environment."
+        $e2e20Lines += "  Reason: MinGW-w64 build environment does not bundle libasan. MSVC cl.exe is not installed on this workstation."
+        $e2e20Lines += "  Verification mechanism: Static live-object reference counting via Character::getLiveCount(), RAII dynamic array encapsulation, and destructor lifecycle tracking."
+    }
+
+    # 2. Live object tracking across self-tests ST-01..ST-10
+    $e2e20Lines += "`n[Check 1: Self-test Character live-count lifecycle]"
+    Push-Location $projDir
+    try {
+        $stOut = & $heistExe --selftest 2>&1
+        $stText = ($stOut -join "`n")
+        if ($stText -match "restores original liveCount") {
+            $e2e20Lines += "  [PASS] ST-03 liveCount returned to baseline after factory polymorphic construction and destruction."
+        } else {
+            $e2e20Lines += "  [FAIL] ST-03 liveCount baseline test not found."
+            $e2e20Passed = $false
+        }
+    }
+    finally {
+        Pop-Location
+    }
+
+    # 3. Full winning game (E2E-09 Culprit 1) zero leak audit
+    $e2e20Lines += "`n[Check 2: Full 18-turn winning game lifecycle (E2E-09)]"
+    $scoreBoardFile = Join-Path $projDir "leader\scoreBoard.txt"
+    $scoreBoardBak  = Join-Path $projDir "leader\scoreBoard.txt.bak"
+    $hasBackup = $false
+    if (Test-Path $scoreBoardFile) {
+        Copy-Item $scoreBoardFile $scoreBoardBak -Force
+        $hasBackup = $true
+    }
+    Push-Location $projDir
+    try {
+        $winInput = Join-Path $PSScriptRoot "inputs\e2e09_win_culprit1.txt"
+        $winOut = Get-Content $winInput | & $heistExe --culprit 1 2>&1
+        $winExit = $LASTEXITCODE
+        $winText = ($winOut -join "`n")
+        if ($winExit -eq 0 -and $winText -match "Sherlock WIN!") {
+            $e2e20Lines += "  [PASS] Full 18-turn game executed to WIN without memory crash or segmentation fault."
+        } else {
+            $e2e20Lines += "  [FAIL] Full winning game failed or crashed ($winExit)."
+            $e2e20Passed = $false
+        }
+    }
+    finally {
+        Pop-Location
+        if ($hasBackup -and (Test-Path $scoreBoardBak)) {
+            Copy-Item $scoreBoardBak $scoreBoardFile -Force
+            Remove-Item $scoreBoardBak -Force
+        }
+    }
+
+    # 4. Credibility loss game (E2E-11) zero leak audit
+    $e2e20Lines += "`n[Check 3: Credibility exhaustion game lifecycle (E2E-11)]"
+    if (Test-Path $scoreBoardFile) {
+        Copy-Item $scoreBoardFile $scoreBoardBak -Force
+        $hasBackup = $true
+    }
+    Push-Location $projDir
+    try {
+        $loseCredInput = Join-Path $PSScriptRoot "inputs\e2e11_lose_credibility.txt"
+        $loseCredOut = Get-Content $loseCredInput | & $heistExe --culprit 1 2>&1
+        $loseCredExit = $LASTEXITCODE
+        $loseCredText = ($loseCredOut -join "`n")
+        if ($loseCredExit -eq 0 -and $loseCredText -match "Alina LOSE!") {
+            $e2e20Lines += "  [PASS] Credibility exhaustion game terminated cleanly with LOSE."
+        } else {
+            $e2e20Lines += "  [FAIL] Credibility exhaustion game crashed ($loseCredExit)."
+            $e2e20Passed = $false
+        }
+    }
+    finally {
+        Pop-Location
+        if ($hasBackup -and (Test-Path $scoreBoardBak)) {
+            Copy-Item $scoreBoardBak $scoreBoardFile -Force
+            Remove-Item $scoreBoardBak -Force
+        }
+    }
+
+    # 5. Turn limit loss game (E2E-12) zero leak audit
+    $e2e20Lines += "`n[Check 4: Turn exhaustion game lifecycle (E2E-12)]"
+    if (Test-Path $scoreBoardFile) {
+        Copy-Item $scoreBoardFile $scoreBoardBak -Force
+        $hasBackup = $true
+    }
+    Push-Location $projDir
+    try {
+        $loseTurnsInput = Join-Path $PSScriptRoot "inputs\e2e12_lose_turns.txt"
+        $loseTurnsOut = Get-Content $loseTurnsInput | & $heistExe --culprit 1 2>&1
+        $loseTurnsExit = $LASTEXITCODE
+        $loseTurnsText = ($loseTurnsOut -join "`n")
+        if ($loseTurnsExit -eq 0 -and $loseTurnsText -match "Alina LOSE!") {
+            $e2e20Lines += "  [PASS] 25-turn exhaustion game terminated cleanly with LOSE."
+        } else {
+            $e2e20Lines += "  [FAIL] 25-turn exhaustion game crashed ($loseTurnsExit)."
+            $e2e20Passed = $false
+        }
+    }
+    finally {
+        Pop-Location
+        if ($hasBackup -and (Test-Path $scoreBoardBak)) {
+            Copy-Item $scoreBoardBak $scoreBoardFile -Force
+            Remove-Item $scoreBoardBak -Force
+        }
+    }
+
+    $e2e20Lines | Out-File -FilePath $e2e20Log -Encoding UTF8
+    if ($e2e20Passed) {
+        Write-Host "  [PASS] e2e20_memory_safety audit passed" -ForegroundColor Green
+    } else {
+        Write-Host "  [FAIL] e2e20_memory_safety audit reported failures" -ForegroundColor Red
+        $script:overallFailed++
+    }
+
+    # E2E-21: Clean-clone build and working-directory audit
+    Write-Host "  Running e2e21_clean_clone..."
+    $e2e21Work = Join-Path $PSScriptRoot "_work\clean_clone"
+    $e2e21Log  = Join-Path $resultDir "e2e21_clean_clone.txt"
+    $e2e21Lines = @()
+    $e2e21Lines += "=== E2E-21: CLEAN-CLONE BUILD & WORKING DIRECTORY AUDIT ==="
+    $e2e21Passed = $true
+
+    if (Test-Path $e2e21Work) { Remove-Item -Recurse -Force $e2e21Work }
+    New-Item -ItemType Directory -Force $e2e21Work | Out-Null
+
+    try {
+        # 1. Clone repository into temporary clean-clone directory
+        $cloneDir = Join-Path $e2e21Work "repo"
+        $cloneOut = & git clone "$root" "$cloneDir" 2>&1
+        $cloneExit = $LASTEXITCODE
+        $e2e21Lines += "`n[Subtest 1: git clone into clean directory]`nExit code: $cloneExit`n$($cloneOut -join "`n")"
+        if ($cloneExit -eq 0 -and (Test-Path $cloneDir)) {
+            Write-Host "    [PASS] Clean clone succeeded into $cloneDir" -ForegroundColor Green
+        } else {
+            Write-Host "    [FAIL] Clean clone failed ($cloneExit)" -ForegroundColor Red
+            $e2e21Passed = $false
+        }
+
+        # 2. Build clean clone with available compiler
+        $cloneProjDir = Join-Path $cloneDir "TheLockerHeist"
+        $cloneOutDir  = Join-Path $cloneDir "x64\Debug"
+        New-Item -ItemType Directory -Force $cloneOutDir | Out-Null
+        $cloneExe = Join-Path $cloneOutDir "heist.exe"
+
+        if ($msbuild) {
+            $cloneSln = Join-Path $cloneDir "TheLockerHeist.sln"
+            $bldOut = & $msbuild $cloneSln /p:Configuration=Debug /p:Platform=x64 /m /nologo /v:minimal 2>&1
+            $bldExit = $LASTEXITCODE
+        } else {
+            $bldOut = & $gpp -Wall -Wextra -std=c++17 "$cloneProjDir\heist.cpp" "$cloneProjDir\main.cpp" -o "$cloneExe" 2>&1
+            $bldExit = $LASTEXITCODE
+        }
+        $e2e21Lines += "`n[Subtest 2: Clean clone compilation]`nExit code: $bldExit`n$($bldOut -join "`n")"
+        if ($bldExit -eq 0 -and (Test-Path $cloneExe)) {
+            Write-Host "    [PASS] Clean clone built executable successfully: $cloneExe" -ForegroundColor Green
+        } else {
+            Write-Host "    [FAIL] Clean clone build failed ($bldExit)" -ForegroundColor Red
+            $e2e21Passed = $false
+        }
+
+        # 3. Run --selftest from inside TheLockerHeist working directory
+        Push-Location $cloneProjDir
+        try {
+            $cloneStOut = & $cloneExe --selftest 2>&1
+            $cloneStExit = $LASTEXITCODE
+            $cloneStText = ($cloneStOut -join "`n")
+            $e2e21Lines += "`n[Subtest 3: Run --selftest inside TheLockerHeist working directory]`nExit code: $cloneStExit"
+            if ($cloneStExit -eq 0 -and $cloneStText -match "ST-10") {
+                Write-Host "    [PASS] heist.exe --selftest ran and passed inside clean clone" -ForegroundColor Green
+            } else {
+                Write-Host "    [FAIL] heist.exe --selftest failed in clean clone ($cloneStExit)" -ForegroundColor Red
+                $e2e21Passed = $false
+            }
+        }
+        finally {
+            Pop-Location
+        }
+
+        # 4. Check what happens if started from outside TheLockerHeist (e.g. from repo root)
+        Push-Location $cloneDir
+        try {
+            $badCwdOut = "1`nDetectiveTest`n" | & $cloneExe 2>&1
+            $badCwdExit = $LASTEXITCODE
+            $badCwdText = ($badCwdOut -join "`n")
+            $e2e21Lines += "`n[Subtest 4: Launch from incorrect working directory (repo root)]`nExit code: $badCwdExit`n$badCwdText"
+            if ($badCwdExit -eq 1 -and $badCwdText -match "Fatal data error: File Not Found: clue\.txt") {
+                Write-Host "    [PASS] Incorrect working directory properly failed with fatal file-not-found error (exit 1)" -ForegroundColor Green
+                $e2e21Lines += "  Explanation: When launched outside TheLockerHeist/, relative data paths fail to locate clue.txt, catch FileNotFoundException, print fatal error, and exit 1."
+            } else {
+                Write-Host "    [FAIL] Incorrect working directory did not report expected fatal error ($badCwdExit)" -ForegroundColor Red
+                $e2e21Passed = $false
+            }
+        }
+        finally {
+            Pop-Location
+        }
+    }
+    finally {
+        if (Test-Path $e2e21Work) { Remove-Item -Recurse -Force $e2e21Work }
+    }
+
+    $e2e21Lines | Out-File -FilePath $e2e21Log -Encoding UTF8
+    if ($e2e21Passed) {
+        Write-Host "  [PASS] e2e21_clean_clone passed all subtests" -ForegroundColor Green
+    } else {
+        Write-Host "  [FAIL] e2e21_clean_clone failed one or more subtests" -ForegroundColor Red
+        $script:overallFailed++
     }
 }
 

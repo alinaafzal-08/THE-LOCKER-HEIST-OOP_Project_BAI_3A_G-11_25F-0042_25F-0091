@@ -58,7 +58,7 @@ Word 2: [ ] [ ] [ ] [ ] [ ] [ ] [ ] [ ]
 |  DetectiveSamreen LOSE!                                    |
 +============================================================+
 
-  Final credibility: 100 || Turns used: 0 || Culprit: Partner 1 Ms. Ruslana
+  Final credibility: 100 || Turns used: 0 || Culprit: Servant Mr. Toby
 
   Press Enter to return to main menu...
 +============================================================+
@@ -132,7 +132,7 @@ Word 2: [ ] [ ] [ ] [ ] [ ] [ ] [ ] [ ]
 |  DetectiveSamreen LOSE!                                    |
 +============================================================+
 
-  Final credibility: 100 || Turns used: 0 || Culprit: Partner 1 Ms. Ruslana
+  Final credibility: 100 || Turns used: 0 || Culprit: Guard Mr. Lukas
 
   Press Enter to return to main menu...
 +============================================================+

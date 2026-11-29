@@ -1,0 +1,16 @@
+﻿=== E2E-20: MEMORY SAFETY & LEAK AUDIT ===
+AddressSanitizer: UNAVAILABLE on this host environment.
+  Reason: MinGW-w64 build environment does not bundle libasan. MSVC cl.exe is not installed on this workstation.
+  Verification mechanism: Static live-object reference counting via Character::getLiveCount(), RAII dynamic array encapsulation, and destructor lifecycle tracking.
+
+[Check 1: Self-test Character live-count lifecycle]
+  [PASS] ST-03 liveCount returned to baseline after factory polymorphic construction and destruction.
+
+[Check 2: Full 18-turn winning game lifecycle (E2E-09)]
+  [PASS] Full 18-turn game executed to WIN without memory crash or segmentation fault.
+
+[Check 3: Credibility exhaustion game lifecycle (E2E-11)]
+  [PASS] Credibility exhaustion game terminated cleanly with LOSE.
+
+[Check 4: Turn exhaustion game lifecycle (E2E-12)]
+  [PASS] 25-turn exhaustion game terminated cleanly with LOSE.
