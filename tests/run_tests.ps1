@@ -220,7 +220,60 @@ if (Test-Path $heistExe) {
         "Goodbye"
     )
 
-    # E2E-03: Forced culprits 1 to 7 game setup and clean quit
+    # E2E-03: Random culprit distribution across 25 unseeded games + forced culprits 1..7
+    Write-Host "  Running e2e03_random_distribution (25 unseeded games)..."
+    $rolesObserved = @{}
+    $e2e03Log = Join-Path $resultDir "e2e03_random_distribution.txt"
+    $e2e03Lines = @()
+    $e2e03Lines += "=== E2E-03: RANDOM CULPRIT DISTRIBUTION TEST (25 UNSEEDED GAMES) ==="
+
+    $scoreBoardFile = Join-Path $projDir "leader\scoreBoard.txt"
+    $scoreBoardBak  = Join-Path $projDir "leader\scoreBoard.txt.bak"
+    $hasBackup = $false
+    if (Test-Path $scoreBoardFile) {
+        Copy-Item $scoreBoardFile $scoreBoardBak -Force
+        $hasBackup = $true
+    }
+
+    Push-Location $projDir
+    try {
+        $quitInput = Join-Path $PSScriptRoot "inputs\e2e03_quit.txt"
+        for ($i = 1; $i -le 25; $i++) {
+            $gameOut = Get-Content $quitInput | & $heistExe 2>&1
+            $gameText = ($gameOut -join "`n")
+            if ($gameText -match "Culprit:\s*([A-Za-z0-9 ]+?)\s+(Mr\.|Ms\.)") {
+                $role = $matches[1].Trim()
+                $rolesObserved[$role] = ($rolesObserved[$role] + 1)
+                $e2e03Lines += "  Game $i : Role = '$role'"
+            } else {
+                $e2e03Lines += "  Game $i : Culprit match not found!"
+            }
+            Start-Sleep -Milliseconds 40
+        }
+    }
+    finally {
+        Pop-Location
+        if ($hasBackup -and (Test-Path $scoreBoardBak)) {
+            Copy-Item $scoreBoardBak $scoreBoardFile -Force
+            Remove-Item $scoreBoardBak -Force
+        }
+    }
+
+    $distinctCount = $rolesObserved.Keys.Count
+    $e2e03Lines += "`nDistinct roles observed across 25 runs: $distinctCount"
+    foreach ($r in $rolesObserved.Keys) {
+        $e2e03Lines += "  - $r : $($rolesObserved[$r]) times"
+    }
+    $e2e03Lines | Out-File -FilePath $e2e03Log -Encoding UTF8
+
+    if ($distinctCount -ge 3) {
+        Write-Host "  [PASS] e2e03_random_distribution: $distinctCount distinct roles observed (>= 3 required)" -ForegroundColor Green
+    } else {
+        Write-Host "  [FAIL] e2e03_random_distribution: only $distinctCount distinct roles observed (< 3)" -ForegroundColor Red
+        $script:overallFailed++
+    }
+
+    # Also verify deterministic forced culprits 1..7
     for ($c = 1; $c -le 7; $c++) {
         Run-E2E "e2e03_culprit$c" "e2e03_quit.txt" "--culprit $c" @(
             "A culprit has been secretly chosen. The game begins!",
@@ -416,16 +469,341 @@ if (Test-Path $heistExe) {
         }
     }
 
-    # E2E-18: Quit mid-game records LOSE row
-    Run-E2E "e2e18_quit_lose" "e2e18_quit_lose.txt" "" @(
-        "Quit to main menu? The game will be recorded as LOSE.",
-        "Alina LOSE!"
+    function Setup-WorkDir([string]$targetDir) {
+        if (Test-Path $targetDir) { Remove-Item -Recurse -Force $targetDir }
+        New-Item -ItemType Directory -Force $targetDir | Out-Null
+        $leadDir = Join-Path $targetDir "leader"
+        New-Item -ItemType Directory -Force $leadDir | Out-Null
+        Copy-Item (Join-Path $projDir "clue.txt") $targetDir -Force
+        Copy-Item (Join-Path $projDir "locations.txt") $targetDir -Force
+        Copy-Item (Join-Path $projDir "characters.txt") $targetDir -Force
+        Copy-Item (Join-Path $projDir "rules.txt") $targetDir -Force
+        Copy-Item (Join-Path $projDir "about.txt") $targetDir -Force
+        Copy-Item (Join-Path $projDir "leader\scoreBoard.txt") $leadDir -Force
+    }
+
+    # E2E-15: Missing files audit (using isolated workspace under tests/_work/e2e15)
+    Write-Host "  Running e2e15_missing_files..."
+    $e2e15Work = Join-Path $PSScriptRoot "_work\e2e15"
+    $e2e15Log = Join-Path $resultDir "e2e15_missing_files.txt"
+    $e2e15Passed = $true
+    $e2e15OutputLines = @()
+    $e2e15OutputLines += "=== E2E-15: MISSING FILES AUDIT ==="
+
+    try {
+        # 1. Missing clue.txt (Fatal at New Game)
+        Setup-WorkDir $e2e15Work
+        Remove-Item (Join-Path $e2e15Work "clue.txt") -Force
+        Push-Location $e2e15Work
+        $outMissingClue = "1`nDetectiveAlina`n" | & $heistExe 2>&1
+        $ecMissingClue = $LASTEXITCODE
+        Pop-Location
+        $textMissingClue = ($outMissingClue -join "`n")
+        $e2e15OutputLines += "`n[Subtest 1: Missing clue.txt]`nExit code: $ecMissingClue`n$textMissingClue"
+        if ($ecMissingClue -eq 1 -and $textMissingClue -match "Fatal data error: File Not Found: clue\.txt") {
+            Write-Host "    [PASS] Missing clue.txt correctly triggered fatal error and exit code 1" -ForegroundColor Green
+        } else {
+            Write-Host "    [FAIL] Missing clue.txt did not report fatal error or wrong exit code ($ecMissingClue)" -ForegroundColor Red
+            $e2e15Passed = $false
+        }
+
+        # 2. Missing locations.txt (Fatal at New Game)
+        Setup-WorkDir $e2e15Work
+        Remove-Item (Join-Path $e2e15Work "locations.txt") -Force
+        Push-Location $e2e15Work
+        $outMissingLoc = "1`nDetectiveAlina`n" | & $heistExe 2>&1
+        $ecMissingLoc = $LASTEXITCODE
+        Pop-Location
+        $textMissingLoc = ($outMissingLoc -join "`n")
+        $e2e15OutputLines += "`n[Subtest 2: Missing locations.txt]`nExit code: $ecMissingLoc`n$textMissingLoc"
+        if ($ecMissingLoc -eq 1 -and $textMissingLoc -match "Fatal data error: File Not Found: locations\.txt") {
+            Write-Host "    [PASS] Missing locations.txt correctly triggered fatal error and exit code 1" -ForegroundColor Green
+        } else {
+            Write-Host "    [FAIL] Missing locations.txt did not report fatal error or wrong exit code ($ecMissingLoc)" -ForegroundColor Red
+            $e2e15Passed = $false
+        }
+
+        # 3. Missing characters.txt (Fatal at New Game)
+        Setup-WorkDir $e2e15Work
+        Remove-Item (Join-Path $e2e15Work "characters.txt") -Force
+        Push-Location $e2e15Work
+        $outMissingChar = "1`nDetectiveAlina`n" | & $heistExe 2>&1
+        $ecMissingChar = $LASTEXITCODE
+        Pop-Location
+        $textMissingChar = ($outMissingChar -join "`n")
+        $e2e15OutputLines += "`n[Subtest 3: Missing characters.txt]`nExit code: $ecMissingChar`n$textMissingChar"
+        if ($ecMissingChar -eq 1 -and $textMissingChar -match "Fatal data error: File Not Found: characters\.txt") {
+            Write-Host "    [PASS] Missing characters.txt correctly triggered fatal error and exit code 1" -ForegroundColor Green
+        } else {
+            Write-Host "    [FAIL] Missing characters.txt did not report fatal error or wrong exit code ($ecMissingChar)" -ForegroundColor Red
+            $e2e15Passed = $false
+        }
+
+        # 4. Missing about.txt (Non-fatal, displays inline message, menu active, exit 0)
+        Setup-WorkDir $e2e15Work
+        Remove-Item (Join-Path $e2e15Work "about.txt") -Force
+        Push-Location $e2e15Work
+        $outMissingAbout = "3`n5`n" | & $heistExe 2>&1
+        $ecMissingAbout = $LASTEXITCODE
+        Pop-Location
+        $textMissingAbout = ($outMissingAbout -join "`n")
+        $e2e15OutputLines += "`n[Subtest 4: Missing about.txt]`nExit code: $ecMissingAbout`n$textMissingAbout"
+        if ($ecMissingAbout -eq 0 -and $textMissingAbout -match "About file not found\." -and $textMissingAbout -match "Goodbye") {
+            Write-Host "    [PASS] Missing about.txt handled gracefully inline with exit code 0" -ForegroundColor Green
+        } else {
+            Write-Host "    [FAIL] Missing about.txt failed or wrong exit code ($ecMissingAbout)" -ForegroundColor Red
+            $e2e15Passed = $false
+        }
+
+        # 5. Missing scoreBoard.txt (Non-fatal, displays note, menu active, exit 0)
+        Setup-WorkDir $e2e15Work
+        Remove-Item (Join-Path $e2e15Work "leader\scoreBoard.txt") -Force
+        Push-Location $e2e15Work
+        $outMissingScore = "2`n5`n" | & $heistExe 2>&1
+        $ecMissingScore = $LASTEXITCODE
+        Pop-Location
+        $textMissingScore = ($outMissingScore -join "`n")
+        $e2e15OutputLines += "`n[Subtest 5: Missing scoreBoard.txt]`nExit code: $ecMissingScore`n$textMissingScore"
+        if ($ecMissingScore -eq 0 -and $textMissingScore -match "no scores recorded yet" -and $textMissingScore -match "Goodbye") {
+            Write-Host "    [PASS] Missing scoreBoard.txt handled gracefully inline with exit code 0" -ForegroundColor Green
+        } else {
+            Write-Host "    [FAIL] Missing scoreBoard.txt failed or wrong exit code ($ecMissingScore)" -ForegroundColor Red
+            $e2e15Passed = $false
+        }
+    }
+    finally {
+        if (Test-Path $e2e15Work) { Remove-Item -Recurse -Force $e2e15Work }
+    }
+
+    $e2e15OutputLines | Out-File -FilePath $e2e15Log -Encoding UTF8
+    if ($e2e15Passed) {
+        Write-Host "  [PASS] e2e15_missing_files passed all subtests" -ForegroundColor Green
+    } else {
+        Write-Host "  [FAIL] e2e15_missing_files failed one or more subtests" -ForegroundColor Red
+        $script:overallFailed++
+    }
+
+    # E2E-16: Corrupt files & CRLF line-ending audit (isolated under tests/_work/e2e16)
+    Write-Host "  Running e2e16_corrupt_files..."
+    $e2e16Work = Join-Path $PSScriptRoot "_work\e2e16"
+    $e2e16Log = Join-Path $resultDir "e2e16_corrupt_files.txt"
+    $e2e16Passed = $true
+    $e2e16OutputLines = @()
+    $e2e16OutputLines += "=== E2E-16: CORRUPT FILES & CRLF AUDIT ==="
+
+    try {
+        # 1. Corrupt clue.txt heading (Fatal at New Game)
+        Setup-WorkDir $e2e16Work
+        (Get-Content (Join-Path $e2e16Work "clue.txt")) -replace "^Culprit_Role\|Word_1\|Word_2", "CORRUPT_HEADING" | Set-Content (Join-Path $e2e16Work "clue.txt")
+        Push-Location $e2e16Work
+        $outCorruptClue = "1`nDetectiveAlina`n" | & $heistExe 2>&1
+        $ecCorruptClue = $LASTEXITCODE
+        Pop-Location
+        $textCorruptClue = ($outCorruptClue -join "`n")
+        $e2e16OutputLines += "`n[Subtest 1: Corrupt clue.txt header]`nExit code: $ecCorruptClue`n$textCorruptClue"
+        if ($ecCorruptClue -eq 1 -and $textCorruptClue -match "Fatal data error: clue\.txt \(line 1\): Invalid heading in clue\.txt") {
+            Write-Host "    [PASS] Corrupt clue.txt header correctly triggered fatal error and exit 1" -ForegroundColor Green
+        } else {
+            Write-Host "    [FAIL] Corrupt clue.txt header failed or wrong exit code ($ecCorruptClue)" -ForegroundColor Red
+            $e2e16Passed = $false
+        }
+
+        # 2. Corrupt locations.txt short row (Fatal at New Game)
+        Setup-WorkDir $e2e16Work
+        $locLines = Get-Content (Join-Path $e2e16Work "locations.txt")
+        $locLines[1] = "Bedroom 1"
+        $locLines | Set-Content (Join-Path $e2e16Work "locations.txt")
+        Push-Location $e2e16Work
+        $outCorruptLoc = "1`nDetectiveAlina`n" | & $heistExe 2>&1
+        $ecCorruptLoc = $LASTEXITCODE
+        Pop-Location
+        $textCorruptLoc = ($outCorruptLoc -join "`n")
+        $e2e16OutputLines += "`n[Subtest 2: Short row in locations.txt]`nExit code: $ecCorruptLoc`n$textCorruptLoc"
+        if ($ecCorruptLoc -eq 1 -and $textCorruptLoc -match "Fatal data error: locations\.txt \(line 2\): Expected exactly 9 fields") {
+            Write-Host "    [PASS] Short row in locations.txt correctly triggered fatal error and exit 1" -ForegroundColor Green
+        } else {
+            Write-Host "    [FAIL] Short row in locations.txt failed or wrong exit code ($ecCorruptLoc)" -ForegroundColor Red
+            $e2e16Passed = $false
+        }
+
+        # 3. Corrupt characters.txt unknown role (Fatal at New Game)
+        Setup-WorkDir $e2e16Work
+        $charContent = Get-Content (Join-Path $e2e16Work "characters.txt") -Raw
+        $charContent = $charContent -replace "Mr\.Enzo\|Cook\|", "Mr.Enzo|Chef|"
+        [System.IO.File]::WriteAllText((Join-Path $e2e16Work "characters.txt"), $charContent)
+        Push-Location $e2e16Work
+        $outCorruptRole = "1`nDetectiveAlina`n" | & $heistExe 2>&1
+        $ecCorruptRole = $LASTEXITCODE
+        Pop-Location
+        $textCorruptRole = ($outCorruptRole -join "`n")
+        $e2e16OutputLines += "`n[Subtest 3: Unknown role in characters.txt]`nExit code: $ecCorruptRole`n$textCorruptRole"
+        if ($ecCorruptRole -eq 1 -and $textCorruptRole -match "Fatal data error: Unknown character role: Chef") {
+            Write-Host "    [PASS] Unknown role in characters.txt correctly triggered fatal error and exit 1" -ForegroundColor Green
+        } else {
+            Write-Host "    [FAIL] Unknown role in characters.txt failed or wrong exit code ($ecCorruptRole)" -ForegroundColor Red
+            $e2e16Passed = $false
+        }
+
+        # 4. Inconsistent cross-file letters (Fatal at New Game)
+        Setup-WorkDir $e2e16Work
+        $locContent = Get-Content (Join-Path $e2e16Work "locations.txt") -Raw
+        $locContent = $locContent -replace "Bedroom_1\|1\|A", "Bedroom_1|1|Z"
+        [System.IO.File]::WriteAllText((Join-Path $e2e16Work "locations.txt"), $locContent)
+        Push-Location $e2e16Work
+        $outInconsistent = "1`nDetectiveAlina`n" | & $heistExe 2>&1
+        $ecInconsistent = $LASTEXITCODE
+        Pop-Location
+        $textInconsistent = ($outInconsistent -join "`n")
+        $e2e16OutputLines += "`n[Subtest 4: Cross-file letter inconsistency]`nExit code: $ecInconsistent`n$textInconsistent"
+        if ($ecInconsistent -eq 1 -and $textInconsistent -match "Fatal data error: locations\.txt \(line 0\): Inconsistent Word 1 for role Cook") {
+            Write-Host "    [PASS] Cross-file letter inconsistency triggered fatal error and exit 1" -ForegroundColor Green
+        } else {
+            Write-Host "    [FAIL] Cross-file letter inconsistency failed or wrong exit code ($ecInconsistent)" -ForegroundColor Red
+            $e2e16Passed = $false
+        }
+
+        # 5. Corrupt scoreBoard.txt header (Non-fatal, warning inline, menu active, exit 0)
+        Setup-WorkDir $e2e16Work
+        $sbLines = Get-Content (Join-Path $e2e16Work "leader\scoreBoard.txt")
+        $sbLines[0] = "CORRUPT_HEADER_ROW"
+        $sbLines | Set-Content (Join-Path $e2e16Work "leader\scoreBoard.txt")
+        Push-Location $e2e16Work
+        $outCorruptSb = "2`n5`n" | & $heistExe 2>&1
+        $ecCorruptSb = $LASTEXITCODE
+        Pop-Location
+        $textCorruptSb = ($outCorruptSb -join "`n")
+        $e2e16OutputLines += "`n[Subtest 5: Corrupt scoreBoard.txt header]`nExit code: $ecCorruptSb`n$textCorruptSb"
+        if ($ecCorruptSb -eq 0 -and $textCorruptSb -match "\[WARNING\] Scoreboard file is corrupt:" -and $textCorruptSb -match "Goodbye") {
+            Write-Host "    [PASS] Corrupt scoreBoard.txt header warned inline with exit code 0" -ForegroundColor Green
+        } else {
+            Write-Host "    [FAIL] Corrupt scoreBoard.txt header failed or wrong exit code ($ecCorruptSb)" -ForegroundColor Red
+            $e2e16Passed = $false
+        }
+
+        # 6. Windows CRLF (\r\n) line-ending compliance
+        Setup-WorkDir $e2e16Work
+        $dataFiles = @("clue.txt", "locations.txt", "characters.txt", "rules.txt", "about.txt", "leader\scoreBoard.txt")
+        foreach ($df in $dataFiles) {
+            $fPath = Join-Path $e2e16Work $df
+            $raw = [System.IO.File]::ReadAllText($fPath)
+            $crlfText = ($raw -replace "\r?\n", "`r`n")
+            [System.IO.File]::WriteAllBytes($fPath, [System.Text.Encoding]::UTF8.GetBytes($crlfText))
+        }
+        Push-Location $e2e16Work
+        $quitInputPath = Join-Path $PSScriptRoot "inputs\e2e03_quit.txt"
+        $outCrlf = Get-Content $quitInputPath | & $heistExe 2>&1
+        $ecCrlf = $LASTEXITCODE
+        Pop-Location
+        $textCrlf = ($outCrlf -join "`n")
+        $e2e16OutputLines += "`n[Subtest 6: Windows CRLF line endings]`nExit code: $ecCrlf`n$textCrlf"
+        if ($ecCrlf -eq 0 -and $textCrlf -match "A culprit has been secretly chosen" -and $textCrlf -match "Goodbye") {
+            Write-Host "    [PASS] Windows CRLF line endings cleanly parsed and played with exit code 0" -ForegroundColor Green
+        } else {
+            Write-Host "    [FAIL] Windows CRLF line endings failed or wrong exit code ($ecCrlf)" -ForegroundColor Red
+            $e2e16Passed = $false
+        }
+    }
+    finally {
+        if (Test-Path $e2e16Work) { Remove-Item -Recurse -Force $e2e16Work }
+    }
+
+    $e2e16OutputLines | Out-File -FilePath $e2e16Log -Encoding UTF8
+    if ($e2e16Passed) {
+        Write-Host "  [PASS] e2e16_corrupt_files passed all subtests" -ForegroundColor Green
+    } else {
+        Write-Host "  [FAIL] e2e16_corrupt_files failed one or more subtests" -ForegroundColor Red
+        $script:overallFailed++
+    }
+
+    # E2E-17: Comprehensive invalid input and EOF audit
+    Run-E2E "e2e17_invalid_input" "e2e17_invalid_input.txt" "--culprit 1" @(
+        "Invalid input. Please enter a number between 1 and 5.",
+        "Name cannot be empty. Please try again.",
+        "Name must not contain '|'. Please try again.",
+        "Name must be at most 20 characters. Please try again.",
+        "Your name contains spaces. Replace with underscore or dot?",
+        "Invalid input. Please enter a number between 1 and 6.",
+        "Select a location to visit (0 to 7):",
+        "Please type y or n.",
+        "Select a person to interview (0 to 8):",
+        "Select a word row to form (0, 1, 2):",
+        "Select suspect to accuse (0 to 7):",
+        "Final credibility: 100 || Turns used: 0",
+        "Goodbye"
     )
 
     # EOF handling: immediate EOF exits cleanly without hanging
     Run-E2E "e2e_eof" "e2e_eof.txt" "" @(
         "THE LOCKER HEIST"
     )
+
+    # E2E-18: Quit mid-game records LOSE row
+    Run-E2E "e2e18_quit_lose" "e2e18_quit_lose.txt" "" @(
+        "Quit to main menu? The game will be recorded as LOSE.",
+        "Alina LOSE!"
+    )
+
+    # E2E-19: Rules fallback audit (using isolated workspace under tests/_work/e2e19)
+    Write-Host "  Running e2e19_rules_fallback..."
+    $e2e19Work = Join-Path $PSScriptRoot "_work\e2e19"
+    $e2e19Log = Join-Path $resultDir "e2e19_rules_fallback.txt"
+    $e2e19Passed = $true
+    $e2e19OutputLines = @()
+    $e2e19OutputLines += "=== E2E-19: RULES FALLBACK AUDIT ==="
+
+    try {
+        # 1. Missing rules.txt -> displays warning and plays with defaults
+        Setup-WorkDir $e2e19Work
+        Remove-Item (Join-Path $e2e19Work "rules.txt") -Force
+        Push-Location $e2e19Work
+        $quitInputPath = Join-Path $PSScriptRoot "inputs\e2e03_quit.txt"
+        $outMissingRules = Get-Content $quitInputPath | & $heistExe 2>&1
+        $ecMissingRules = $LASTEXITCODE
+        Pop-Location
+        $textMissingRules = ($outMissingRules -join "`n")
+        $e2e19OutputLines += "`n[Subtest 1: Missing rules.txt]`nExit code: $ecMissingRules`n$textMissingRules"
+        if ($ecMissingRules -eq 0 -and $textMissingRules -match "\[WARNING\] rules\.txt could not be loaded -- using default rules\." -and $textMissingRules -match "A culprit has been secretly chosen") {
+            Write-Host "    [PASS] Missing rules.txt triggered default rules warning and played with exit code 0" -ForegroundColor Green
+        } else {
+            Write-Host "    [FAIL] Missing rules.txt failed to warn or wrong exit code ($ecMissingRules)" -ForegroundColor Red
+            $e2e19Passed = $false
+        }
+
+        # 2. Corrupt non-numeric rules.txt -> displays warning and plays with defaults
+        Setup-WorkDir $e2e19Work
+        $corruptRulesContent = @"
+Max_Turns=abc
+Starting_Credibility=100
+Wrong_Turn_Penalty=-5
+Wrong_Word_Penalty=-10
+Win_Condition=Solve_both_words_and_accuse_culprit
+Lose_Condition=Turns_exceeded_or_credibility_zero
+"@
+        [System.IO.File]::WriteAllText((Join-Path $e2e19Work "rules.txt"), $corruptRulesContent)
+        Push-Location $e2e19Work
+        $outCorruptRules = Get-Content $quitInputPath | & $heistExe 2>&1
+        $ecCorruptRules = $LASTEXITCODE
+        Pop-Location
+        $textCorruptRules = ($outCorruptRules -join "`n")
+        $e2e19OutputLines += "`n[Subtest 2: Corrupt non-numeric rules.txt]`nExit code: $ecCorruptRules`n$textCorruptRules"
+        if ($ecCorruptRules -eq 0 -and $textCorruptRules -match "\[WARNING\] rules\.txt could not be loaded -- using default rules\." -and $textCorruptRules -match "A culprit has been secretly chosen") {
+            Write-Host "    [PASS] Corrupt non-numeric rules.txt triggered default rules warning and played with exit code 0" -ForegroundColor Green
+        } else {
+            Write-Host "    [FAIL] Corrupt non-numeric rules.txt failed to warn or wrong exit code ($ecCorruptRules)" -ForegroundColor Red
+            $e2e19Passed = $false
+        }
+    }
+    finally {
+        if (Test-Path $e2e19Work) { Remove-Item -Recurse -Force $e2e19Work }
+    }
+
+    $e2e19OutputLines | Out-File -FilePath $e2e19Log -Encoding UTF8
+    if ($e2e19Passed) {
+        Write-Host "  [PASS] e2e19_rules_fallback passed all subtests" -ForegroundColor Green
+    } else {
+        Write-Host "  [FAIL] e2e19_rules_fallback failed one or more subtests" -ForegroundColor Red
+        $script:overallFailed++
+    }
 
     # Invalid CLI argument: --culprit 9 prints usage and exits with error code
     Write-Host "  Running CLI argument validation (--culprit 9)..."
@@ -438,7 +816,7 @@ if (Test-Path $heistExe) {
             Write-Host "  [PASS] CLI validation (--culprit 9) exited non-zero with usage message" -ForegroundColor Green
         } else {
             Write-Host "  [FAIL] CLI validation (--culprit 9) did not report usage or exited 0" -ForegroundColor Red
-            $overallFailed++
+            $script:overallFailed++
         }
     }
     finally {

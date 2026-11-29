@@ -3573,8 +3573,15 @@ GameEngine::GameEngine()
       forcedCulpritColumn(-1)  // -1 means pick at random each round
 {
     // Seed the global random number generator once per engine lifetime.
-    // Every subsequent rand() call in this session uses this seed.
-    srand(static_cast<unsigned int>(std::time(nullptr)));
+    // Combines time with the process stack address (ASLR) and clock ticks
+    // so rapid successive executions in automated test runners receive distinct seeds.
+    int stackMarker = 0;
+    unsigned long long stackAddr = reinterpret_cast<unsigned long long>(&stackMarker);
+    unsigned int seed = static_cast<unsigned int>(std::time(nullptr));
+    seed ^= static_cast<unsigned int>(stackAddr & 0xFFFFFFFFU);
+    seed ^= static_cast<unsigned int>((stackAddr >> 16) & 0xFFFFFFFFU);
+    seed ^= static_cast<unsigned int>(std::clock());
+    srand(seed);
 
     // Initialise all cast slots to null so the destructor can safely
     // skip slots that were never filled, and clear interview status.
@@ -4125,9 +4132,24 @@ void GameEngine::run()
                     break;
             }
         }
+        catch (const FileNotFoundException&)
+        {
+            // Propagate fatal missing data file errors to main() per Decisions R10 & R12
+            throw;
+        }
+        catch (const FileCorruptException&)
+        {
+            // Propagate fatal corrupt data file errors to main() per Decisions R10 & R12
+            throw;
+        }
+        catch (const InvalidInputException&)
+        {
+            // Propagate fatal corrupt character role errors to main() per Decisions R10 & R12
+            throw;
+        }
         catch (const GameException& ex)
         {
-            // Data-load failures inside handleNewGame() are non-fatal at the menu level
+            // Non-fatal recoverable exceptions are handled gracefully at menu level
             std::cout << "\n  [Error] " << ex.getCategory() << ": " << ex.getMessage() << "\n";
             state = GameState::Menu;
         }

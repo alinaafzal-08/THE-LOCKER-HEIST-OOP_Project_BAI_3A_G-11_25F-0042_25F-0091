@@ -80,7 +80,7 @@ Word 2: [ ] [ ] [ ] [ ] [ ] [ ] [ ] [ ]
 |  Agent_007 LOSE!                                           |
 +============================================================+
 
-  Final credibility: 100 || Turns used: 0 || Culprit: Servant Mr. Toby
+  Final credibility: 100 || Turns used: 0 || Culprit: Guard Mr. Lukas
 
   Press Enter to return to main menu...
 +============================================================+

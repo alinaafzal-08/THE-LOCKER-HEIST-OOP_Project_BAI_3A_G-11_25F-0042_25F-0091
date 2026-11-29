@@ -1,0 +1,35 @@
+﻿=== E2E-03: RANDOM CULPRIT DISTRIBUTION TEST (25 UNSEEDED GAMES) ===
+  Game 1 : Role = 'Child'
+  Game 2 : Role = 'Child'
+  Game 3 : Role = 'Partner 2'
+  Game 4 : Role = 'PA'
+  Game 5 : Role = 'Child'
+  Game 6 : Role = 'Partner 1'
+  Game 7 : Role = 'Partner 1'
+  Game 8 : Role = 'Child'
+  Game 9 : Role = 'Servant'
+  Game 10 : Role = 'Cook'
+  Game 11 : Role = 'Servant'
+  Game 12 : Role = 'Partner 1'
+  Game 13 : Role = 'Servant'
+  Game 14 : Role = 'Servant'
+  Game 15 : Role = 'Cook'
+  Game 16 : Role = 'Guard'
+  Game 17 : Role = 'Partner 1'
+  Game 18 : Role = 'Guard'
+  Game 19 : Role = 'Partner 1'
+  Game 20 : Role = 'Guard'
+  Game 21 : Role = 'PA'
+  Game 22 : Role = 'PA'
+  Game 23 : Role = 'Partner 2'
+  Game 24 : Role = 'PA'
+  Game 25 : Role = 'Servant'
+
+Distinct roles observed across 25 runs: 7
+  - Child : 4 times
+  - Servant : 5 times
+  - PA : 4 times
+  - Partner 1 : 5 times
+  - Partner 2 : 2 times
+  - Cook : 2 times
+  - Guard : 3 times

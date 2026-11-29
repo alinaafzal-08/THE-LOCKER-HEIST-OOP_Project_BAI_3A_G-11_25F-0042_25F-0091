@@ -51,7 +51,7 @@ Word 2: [ ] [ ] [ ] [ ] [ ] [ ] [ ] [ ]
 |  Alina LOSE!                                               |
 +============================================================+
 
-  Final credibility: 100 || Turns used: 0 || Culprit: PA Mr. Jad
+  Final credibility: 100 || Turns used: 0 || Culprit: Guard Mr. Lukas
 
   Press Enter to return to main menu...
 +============================================================+

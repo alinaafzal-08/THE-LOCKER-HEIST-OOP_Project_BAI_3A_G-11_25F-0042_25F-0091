@@ -1,6 +1,6 @@
 # Class Inventory — The Locker Heist
 **Binding architecture contract.  Names, visibilities, and relationships here govern every commit.**
-Last updated: Commit 10 (Samreen Kousar, 25F-0091).
+Last updated: Commit 11 (Alina Afzal, 25F-0042).
 
 ---
 
@@ -172,6 +172,43 @@ Sole polymorphic construction hub based on role strings; throws `InvalidInputExc
 | Output | operator<< for Tile, Character, Location, TileRack, Scrabble, Cottage | Friend function |
 | Pattern | GameEngine | Singleton |
 | Inheritance | PA | Diamond (BusinessRelations + CloseRelations, both virtual public Suspect) |
+
+---
+
+## Commit 11 Hardening & End-to-End Test Suite
+
+### Hardening & Exception Flow Architecture (Decisions R10, R12)
+- **Fatal Exception Propagation**: If required game data files (`clue.txt`, `locations.txt`, `characters.txt`) are missing or corrupt, or if an unknown character role is loaded during `GameEngine::handleNewGame()`, the exceptions (`FileNotFoundException`, `FileCorruptException`, `InvalidInputException`) propagate past the `GameEngine::run()` menu loop directly into `main()`.
+- **Clean Termination in `main()`**: `main()` catches `const GameException& ex`, reports `Fatal data error: <message>`, destroys the `GameEngine` singleton cleanly via `GameEngine::destroyInstance()`, and exits with code 1.
+- **Graceful Non-Fatal Degraded Modes**:
+  - `about.txt` missing: caught inline in `GameEngine::showAbout()`, reports `About file not found.` and menu remains active (exit code 0).
+  - `rules.txt` missing/corrupt: caught in `GameEngine::loadRulesOrDefaults()`, emits `[WARNING] rules.txt could not be loaded -- using default rules.` and plays with defaults (25 turns, 100 cred, -5, -10) (exit code 0).
+  - `scoreBoard.txt` missing: caught inline in `GameEngine::showLeaderboard()`, displays note that no scores are recorded yet and menu remains active (exit code 0).
+  - `scoreBoard.txt` corrupt: caught inline in `GameEngine::showLeaderboard()`, emits `[WARNING] Scoreboard file is corrupt:` and menu remains active (exit code 0).
+- **RNG Seeding Hardening**: `GameEngine` constructor seeds `srand()` combining `std::time(nullptr)` with process ASLR stack address and clock ticks, ensuring rapid repeated unseeded runs in test suites achieve diverse pseudo-random culprit distributions (proven >= 3 distinct roles across 25 games; achieved 7/7).
+
+### End-to-End (E2E) Test Suite (E2E-01 to E2E-19)
+| Suite ID | Description | Primary Verification |
+|----------|-------------|----------------------|
+| `E2E-01` | Main Menu Navigation | About, Rules, Leaderboard, Exit options |
+| `E2E-02` | Detective Name Validation | Empty string, length > 20, pipe '|' forbidden, space substitution dialog |
+| `E2E-03` | Random Distribution & Forced Culprits | 25 unseeded games verify >= 3 distinct culprit roles + deterministic culprits 1-7 |
+| `E2E-04` | Location Search Mechanics | First visit, repeat-N, repeat-Y, zero turn consumption on cancel |
+| `E2E-05` | Suspect Interview Mechanics | First interview, repeat-N, repeat-Y, zero turn consumption on cancel |
+| `E2E-06` | Polymorphic Interview Restrictions | Minimum credibility thresholds (Victim 80, Partner 50, PA 35, Child 75, House Help 0) |
+| `E2E-07` | Clue Collection & Board Display | Location TileRack (Word 1), Character TileRack (Word 2), Scrabble board display |
+| `E2E-08` | Word Formation Mechanics | Incomplete row prevention, wrong word penalty (-10 cred, 1 turn), correct word solving |
+| `E2E-09` | Full Winning Walkthroughs (Culprits 1-7) | 18-turn winning paths for Cook, Guard, Servant, Partner 1, Partner 2, PA, Child |
+| `E2E-10` | Wrong Then Correct Accusation | Wrong accusation (-5 cred, 1 turn) followed by correct accusation and WIN |
+| `E2E-11` | Game Over by Zero Credibility | Rapid credibility loss leads to game over LOSE screen and scoreboard entry |
+| `E2E-12` | Game Over by Turn Limit (25) | Exhausting 25 turns without accusation leads to game over LOSE screen |
+| `E2E-13` | Arithmetic & Free Board View | Turn counter and credibility arithmetic verification; board view is 0 turns & 0 cred |
+| `E2E-14` | ScoreBoard Match Format | Format check: `Detective\|Result\|Credibility\|Turns_Left\|Culprit\|Date` |
+| `E2E-15` | Missing Files Audit | Isolated sandbox audit: fatal for clue, locations, characters; inline fallback for about, scoreBoard |
+| `E2E-16` | Corrupt Files & CRLF Audit | Isolated sandbox audit: corrupt headers, short rows, unknown roles, cross-file mismatch, CRLF |
+| `E2E-17` | Comprehensive Invalid Input & EOF | Empty lines, spaces, letters, negatives, zero, out-of-range, 500-char lines consume 0 turns/cred |
+| `E2E-18` | Mid-Game Quit LOSE Record | Mid-game quit confirms LOSE, records to scoreBoard.txt, returns to menu |
+| `E2E-19` | Rules Fallback Audit | Missing and non-numeric rules.txt gracefully fallback to default rules with warning |
 
 ---
 

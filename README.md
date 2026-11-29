@@ -112,12 +112,13 @@ The-Locker-Heist-OOP-Project\
     │   ├── e2e11_lose_credibility.txt
     │   ├── e2e12_lose_turns.txt
     │   ├── e2e13_turn_credibility_board.txt
+    │   ├── e2e17_invalid_input.txt
     │   ├── e2e18_quit_lose.txt
     │   └── e2e_eof.txt
     └── results\
         ├── .gitkeep                   # keeps results folder in version control
         ├── selftest.txt               # logged self-test run output
-        └── e2e*.txt                   # logged E2E automated test run outputs
+        └── e2e*.txt                   # logged E2E automated test run outputs (E2E-01 to E2E-19)
 ```
 
 ---
@@ -162,11 +163,12 @@ generated code. The team is fully responsible for the final submission.
 | **ST-08** | Module 2 & 12 (GameEngine Singleton, forced culprit setup 1-7, cast construction, Cottage & Scrabble target synchronization, sanitiseName, loadRulesOrDefaults) | 77 / 77 PASS |
 | **ST-09** | Module 13 & 14 (Exploration, Location Visits, Suspect Interviews, Polymorphic Minimum Credibility Thresholds, Turn & Credibility Penalties, LOSE Conditions) | 32 / 32 PASS |
 | **ST-10** | Module 14 (Word Formation, Lowercase Verification, Suspect Accusations, Clue Rack Merging Across All 7 Culprits, WIN Condition Precedence on Turn 25, Polymorphic isSuspect Query) | 39 / 39 PASS |
-| **E2E Tests** | Automated end-to-end flow tests (E2E-01 to E2E-14, E2E-18, EOF handling, CLI validation) | 29 / 29 PASS |
+| **E2E Tests** | Automated end-to-end flow tests (E2E-01 to E2E-19: menu, name validation, 25-game random distribution, locations, interviews, credibility thresholds, collection & board, word formation, 7 culprit win walkthroughs, accusations, LOSE by cred/turns, arithmetic, scoreboard format, isolated missing files, isolated corrupt files & CRLF, comprehensive invalid input & EOF, quit-to-lose, rules fallback) | 36 / 36 PASS |
 
 ---
 
 ## Known Limitations
 
-- Visual Studio MSVC is not yet installed on this workstation environment; automated tests run through `g++` (C++17) during local testing, producing identical standard-compliant behavior.
-- Core gameplay, exploration, clue collection, word formation, accusations, WIN and LOSE conditions are fully implemented. The final two commits focus on polishing, enhanced visuals/UX, and end-of-project documentation.
+- Visual Studio MSVC is not yet installed on this workstation environment; automated tests compile and run through `g++` (C++17) during local testing, producing identical standard-compliant behavior.
+- AddressSanitizer (`-fsanitize=address`) is unavailable under this MinGW build environment (`libasan` not bundled). Memory safety and zero-leak guarantees are proven through RAII dynamic array encapsulation, strict Rule of Three implementations across all resources, and static live-object tracking (`Character::getLiveCount()`).
+- Core gameplay, investigation mechanics, error hardening, and full end-to-end test automation are complete. The final commit focuses on final polishing, enhanced visuals/UX, and comprehensive final project documentation.
