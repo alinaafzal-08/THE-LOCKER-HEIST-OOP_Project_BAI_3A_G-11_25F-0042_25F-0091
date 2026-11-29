@@ -13,9 +13,9 @@
 
 // Implementation-only headers live here in .cpp files to maintain
 // fast compilation and keep heist.h clean.
-#include <fstream>    // std::ifstream, std::ofstream for data file handling
+#include <fstream>    // ifstream, ofstream for data file handling
 #include <cstdlib>    // rand, srand, system()
-#include <ctime>      // std::time, localtime_s for timestamp generation
+#include <ctime>      // time, localtime_s for timestamp generation
 
 
 // ============================================================
@@ -42,7 +42,7 @@ RulesConfig RulesConfig::defaultRules()
 // ============================================================
 
 // Base GameException
-GameException::GameException(const std::string& msg, int code)
+GameException::GameException(const string& msg, int code)
     : message(msg), errorCode(code)
 {
 }
@@ -51,7 +51,7 @@ GameException::~GameException()
 {
 }
 
-std::string GameException::getMessage() const
+string GameException::getMessage() const
 {
     return message;
 }
@@ -61,43 +61,43 @@ int GameException::getErrorCode() const
     return errorCode;
 }
 
-std::string GameException::getCategory() const
+string GameException::getCategory() const
 {
     return "General Exception";
 }
 
 
 // InvalidInputException
-InvalidInputException::InvalidInputException(const std::string& msg)
+InvalidInputException::InvalidInputException(const string& msg)
     : GameException(msg, 101)
 {
 }
 
-std::string InvalidInputException::getCategory() const
+string InvalidInputException::getCategory() const
 {
     return "Invalid Input";
 }
 
 
 // FileNotFoundException
-FileNotFoundException::FileNotFoundException(const std::string& fileName)
+FileNotFoundException::FileNotFoundException(const string& fileName)
     : GameException("File not found: " + fileName, 102)
 {
 }
 
-std::string FileNotFoundException::getCategory() const
+string FileNotFoundException::getCategory() const
 {
     return "File Not Found";
 }
 
 
 // FileCorruptException
-FileCorruptException::FileCorruptException(const std::string& fileName, int lineNumber, const std::string& detail)
+FileCorruptException::FileCorruptException(const string& fileName, int lineNumber, const string& detail)
     : GameException(fileName + " (line " + StringUtils::intToString(lineNumber) + "): " + detail, 103)
 {
 }
 
-std::string FileCorruptException::getCategory() const
+string FileCorruptException::getCategory() const
 {
     return "File Corrupt";
 }
@@ -110,7 +110,7 @@ InvalidPositionException::InvalidPositionException(int position, int maxPosition
 {
 }
 
-std::string InvalidPositionException::getCategory() const
+string InvalidPositionException::getCategory() const
 {
     return "Invalid Position";
 }
@@ -122,7 +122,7 @@ SlotFilledException::SlotFilledException(int position)
 {
 }
 
-std::string SlotFilledException::getCategory() const
+string SlotFilledException::getCategory() const
 {
     return "Slot Filled";
 }
@@ -130,36 +130,36 @@ std::string SlotFilledException::getCategory() const
 
 // InvalidLetterException
 InvalidLetterException::InvalidLetterException(char letter, int position)
-    : GameException(std::string("Invalid letter '") + letter +
+    : GameException(string("Invalid letter '") + letter +
                     "' for position " + StringUtils::intToString(position), 106)
 {
 }
 
-std::string InvalidLetterException::getCategory() const
+string InvalidLetterException::getCategory() const
 {
     return "Invalid Letter";
 }
 
 
 // WordIncompleteException
-WordIncompleteException::WordIncompleteException(const std::string& rowName)
+WordIncompleteException::WordIncompleteException(const string& rowName)
     : GameException("Word incomplete on row: " + rowName, 107)
 {
 }
 
-std::string WordIncompleteException::getCategory() const
+string WordIncompleteException::getCategory() const
 {
     return "Word Incomplete";
 }
 
 
 // InvalidWordException
-InvalidWordException::InvalidWordException(const std::string& word)
+InvalidWordException::InvalidWordException(const string& word)
     : GameException("Invalid word submitted: " + word, 108)
 {
 }
 
-std::string InvalidWordException::getCategory() const
+string InvalidWordException::getCategory() const
 {
     return "Invalid Word";
 }
@@ -171,7 +171,7 @@ RackFullException::RackFullException(int capacity)
 {
 }
 
-std::string RackFullException::getCategory() const
+string RackFullException::getCategory() const
 {
     return "Rack Full";
 }
@@ -183,14 +183,14 @@ RackEmptyException::RackEmptyException()
 {
 }
 
-std::string RackEmptyException::getCategory() const
+string RackEmptyException::getCategory() const
 {
     return "Rack Empty";
 }
 
 
 // InterviewRestrictedException
-InterviewRestrictedException::InterviewRestrictedException(const std::string& personName,
+InterviewRestrictedException::InterviewRestrictedException(const string& personName,
                                                            int requiredCredibility,
                                                            int currentCredibility)
     : GameException("Interview with " + personName + " restricted: requires " +
@@ -199,7 +199,7 @@ InterviewRestrictedException::InterviewRestrictedException(const std::string& pe
 {
 }
 
-std::string InterviewRestrictedException::getCategory() const
+string InterviewRestrictedException::getCategory() const
 {
     return "Interview Restricted";
 }
@@ -211,7 +211,7 @@ std::string InterviewRestrictedException::getCategory() const
 // ============================================================
 
 // Strips whitespace characters (spaces, tabs, returns, newlines) from edges.
-std::string StringUtils::trim(const std::string& str)
+string StringUtils::trim(const string& str)
 {
     if (str.empty())
     {
@@ -244,10 +244,10 @@ std::string StringUtils::trim(const std::string& str)
 }
 
 // Tokenizes a line into a fixed array using a single character delimiter.
-int StringUtils::splitByDelimiter(const std::string& line, char delimiter, std::string parts[], int maxParts)
+int StringUtils::splitByDelimiter(const string& line, char delimiter, string parts[], int maxParts)
 {
     int count = 0;
-    std::string current = "";
+    string current = "";
 
     for (size_t i = 0; i < line.length(); ++i)
     {
@@ -275,9 +275,9 @@ int StringUtils::splitByDelimiter(const std::string& line, char delimiter, std::
 }
 
 // Converts lowercase ASCII letters to uppercase.
-std::string StringUtils::toUpperCase(const std::string& str)
+string StringUtils::toUpperCase(const string& str)
 {
-    std::string result = "";
+    string result = "";
     for (size_t i = 0; i < str.length(); ++i)
     {
         char c = str[i];
@@ -300,7 +300,7 @@ bool StringUtils::isSingleLetter(char c)
 }
 
 // Returns true if non-empty and every character is an alphabet letter.
-bool StringUtils::isAllLetters(const std::string& str)
+bool StringUtils::isAllLetters(const string& str)
 {
     if (str.empty())
     {
@@ -317,9 +317,9 @@ bool StringUtils::isAllLetters(const std::string& str)
 }
 
 // Manually parses an integer with support for leading '-' and '+'.
-int StringUtils::parseInt(const std::string& str)
+int StringUtils::parseInt(const string& str)
 {
-    std::string trimmed = trim(str);
+    string trimmed = trim(str);
     if (trimmed.empty())
     {
         throw InvalidInputException("Cannot parse integer from empty string");
@@ -349,7 +349,7 @@ int StringUtils::parseInt(const std::string& str)
         char c = trimmed[i];
         if (c < '0' || c > '9')
         {
-            throw InvalidInputException("Invalid integer character '" + std::string(1, c) + "' in: " + str);
+            throw InvalidInputException("Invalid integer character '" + string(1, c) + "' in: " + str);
         }
         result = result * 10 + (c - '0');
     }
@@ -357,8 +357,8 @@ int StringUtils::parseInt(const std::string& str)
     return negative ? -result : result;
 }
 
-// Converts integer to string without using stringstream or std::to_string.
-std::string StringUtils::intToString(int value)
+// Converts integer to string without using stringstream or to_string.
+string StringUtils::intToString(int value)
 {
     if (value == 0)
     {
@@ -366,7 +366,7 @@ std::string StringUtils::intToString(int value)
     }
 
     unsigned int u = (value < 0) ? (0u - static_cast<unsigned int>(value)) : static_cast<unsigned int>(value);
-    std::string rev = "";
+    string rev = "";
 
     while (u > 0)
     {
@@ -379,7 +379,7 @@ std::string StringUtils::intToString(int value)
         rev += '-';
     }
 
-    std::string res = "";
+    string res = "";
     for (int i = static_cast<int>(rev.length()) - 1; i >= 0; --i)
     {
         res += rev[static_cast<size_t>(i)];
@@ -389,9 +389,9 @@ std::string StringUtils::intToString(int value)
 }
 
 // Pads an integer with leading zeros to meet target width.
-std::string StringUtils::padWithZeros(int value, int width)
+string StringUtils::padWithZeros(int value, int width)
 {
-    std::string s = intToString(value);
+    string s = intToString(value);
     while (static_cast<int>(s.length()) < width)
     {
         s = "0" + s;
@@ -400,7 +400,7 @@ std::string StringUtils::padWithZeros(int value, int width)
 }
 
 // Case-insensitive ASCII comparison.
-bool StringUtils::equalsIgnoreCase(const std::string& a, const std::string& b)
+bool StringUtils::equalsIgnoreCase(const string& a, const string& b)
 {
     if (a.length() != b.length())
     {
@@ -410,9 +410,9 @@ bool StringUtils::equalsIgnoreCase(const std::string& a, const std::string& b)
 }
 
 // Replaces all occurrences of oldChar with newChar.
-std::string StringUtils::replaceChar(const std::string& str, char oldChar, char newChar)
+string StringUtils::replaceChar(const string& str, char oldChar, char newChar)
 {
-    std::string res = "";
+    string res = "";
     for (size_t i = 0; i < str.length(); ++i)
     {
         res += (str[i] == oldChar) ? newChar : str[i];
@@ -421,21 +421,21 @@ std::string StringUtils::replaceChar(const std::string& str, char oldChar, char 
 }
 
 // Replaces underscores with spaces.
-std::string StringUtils::underscoreToSpace(const std::string& str)
+string StringUtils::underscoreToSpace(const string& str)
 {
     return replaceChar(str, '_', ' ');
 }
 
 // Replaces spaces with underscores.
-std::string StringUtils::spaceToUnderscore(const std::string& str)
+string StringUtils::spaceToUnderscore(const string& str)
 {
     return replaceChar(str, ' ', '_');
 }
 
 // Generates date string formatted as DD-MM-YY.
-std::string StringUtils::currentDateDDMMYY()
+string StringUtils::currentDateDDMMYY()
 {
-    std::time_t now = std::time(nullptr);
+    time_t now = time(nullptr);
     struct tm tmNow;
     localtime_s(&tmNow, &now);
 
@@ -447,7 +447,7 @@ std::string StringUtils::currentDateDDMMYY()
 }
 
 // Inserts a space after "Mr." or "Ms." if missing.
-std::string StringUtils::formatPersonName(const std::string& name)
+string StringUtils::formatPersonName(const string& name)
 {
     if (name.length() > 3 && name[0] == 'M' && name[1] == 'r' && name[2] == '.' && name[3] != ' ')
     {
@@ -461,7 +461,7 @@ std::string StringUtils::formatPersonName(const std::string& name)
 }
 
 // Converts internal location identifiers (e.g., Bedroom_1) to friendly display titles.
-std::string StringUtils::formatPlaceName(const std::string& name)
+string StringUtils::formatPlaceName(const string& name)
 {
     return underscoreToSpace(name);
 }
@@ -480,9 +480,9 @@ const char* const DataLoader::FILE_ABOUT      = "about.txt";
 const char* const DataLoader::FILE_SCOREBOARD = "leader/scoreBoard.txt";
 
 // Maps suspect role names to their corresponding 0-based column index.
-int DataLoader::roleToColumn(const std::string& role)
+int DataLoader::roleToColumn(const string& role)
 {
-    std::string r = StringUtils::trim(role);
+    string r = StringUtils::trim(role);
     if (StringUtils::equalsIgnoreCase(r, "Cook")) return 0;
     if (StringUtils::equalsIgnoreCase(r, "Guard")) return 1;
     if (StringUtils::equalsIgnoreCase(r, "Servant")) return 2;
@@ -499,9 +499,9 @@ int DataLoader::roleToColumn(const std::string& role)
 }
 
 // Reads and validates configuration values from rules.txt.
-RulesConfig DataLoader::loadRules(const std::string& path)
+RulesConfig DataLoader::loadRules(const string& path)
 {
-    std::ifstream file(path);
+    ifstream file(path);
     if (!file.is_open())
     {
         throw FileNotFoundException(path);
@@ -515,24 +515,24 @@ RulesConfig DataLoader::loadRules(const std::string& path)
     bool foundWinCond     = false;
     bool foundLoseCond    = false;
 
-    std::string line;
+    string line;
     int lineNum = 0;
 
-    while (std::getline(file, line))
+    while (getline(file, line))
     {
         ++lineNum;
-        std::string trimmed = StringUtils::trim(line);
+        string trimmed = StringUtils::trim(line);
         if (trimmed.empty()) continue;
 
-        std::string parts[2];
+        string parts[2];
         int count = StringUtils::splitByDelimiter(trimmed, '=', parts, 2);
         if (count != 2)
         {
             throw FileCorruptException(path, lineNum, "Expected Key=Value format");
         }
 
-        std::string key   = StringUtils::trim(parts[0]);
-        std::string value = StringUtils::trim(parts[1]);
+        string key   = StringUtils::trim(parts[0]);
+        string value = StringUtils::trim(parts[1]);
 
         if (key == "Max_Turns")
         {
@@ -629,16 +629,16 @@ RulesConfig DataLoader::loadRules(const std::string& path)
 }
 
 // Reads and validates clue profiles from clue.txt.
-int DataLoader::loadClueProfiles(const std::string& path, ClueProfile out[], int capacity)
+int DataLoader::loadClueProfiles(const string& path, ClueProfile out[], int capacity)
 {
-    std::ifstream file(path);
+    ifstream file(path);
     if (!file.is_open())
     {
         throw FileNotFoundException(path);
     }
 
-    std::string heading;
-    if (!std::getline(file, heading))
+    string heading;
+    if (!getline(file, heading))
     {
         throw FileCorruptException(path, 1, "Empty clue file");
     }
@@ -647,26 +647,26 @@ int DataLoader::loadClueProfiles(const std::string& path, ClueProfile out[], int
         throw FileCorruptException(path, 1, "Invalid heading in clue.txt; expected 'Culprit_Role|Word_1|Word_2'");
     }
 
-    std::string line;
+    string line;
     int lineNum = 1;
     int count   = 0;
 
-    while (std::getline(file, line))
+    while (getline(file, line))
     {
         ++lineNum;
-        std::string trimmed = StringUtils::trim(line);
+        string trimmed = StringUtils::trim(line);
         if (trimmed.empty()) continue;
 
-        std::string parts[4];
+        string parts[4];
         int partCount = StringUtils::splitByDelimiter(trimmed, '|', parts, 4);
         if (partCount != 3)
         {
             throw FileCorruptException(path, lineNum, "Expected exactly 3 fields in clue.txt");
         }
 
-        std::string role  = StringUtils::trim(parts[0]);
-        std::string word1 = StringUtils::trim(parts[1]);
-        std::string word2 = StringUtils::trim(parts[2]);
+        string role  = StringUtils::trim(parts[0]);
+        string word1 = StringUtils::trim(parts[1]);
+        string word2 = StringUtils::trim(parts[2]);
 
         // Role verification
         roleToColumn(role);
@@ -717,16 +717,16 @@ int DataLoader::loadClueProfiles(const std::string& path, ClueProfile out[], int
 }
 
 // Reads and validates location clue mappings from locations.txt.
-int DataLoader::loadLocations(const std::string& path, LocationRecord out[], int capacity)
+int DataLoader::loadLocations(const string& path, LocationRecord out[], int capacity)
 {
-    std::ifstream file(path);
+    ifstream file(path);
     if (!file.is_open())
     {
         throw FileNotFoundException(path);
     }
 
-    std::string heading;
-    if (!std::getline(file, heading))
+    string heading;
+    if (!getline(file, heading))
     {
         throw FileCorruptException(path, 1, "Empty locations file");
     }
@@ -736,24 +736,24 @@ int DataLoader::loadLocations(const std::string& path, LocationRecord out[], int
     }
 
     bool seenPos[LOCATION_COUNT + 1] = { false };
-    std::string line;
+    string line;
     int lineNum = 1;
     int count   = 0;
 
-    while (std::getline(file, line))
+    while (getline(file, line))
     {
         ++lineNum;
-        std::string trimmed = StringUtils::trim(line);
+        string trimmed = StringUtils::trim(line);
         if (trimmed.empty()) continue;
 
-        std::string parts[10];
+        string parts[10];
         int partCount = StringUtils::splitByDelimiter(trimmed, '|', parts, 10);
         if (partCount != 9)
         {
             throw FileCorruptException(path, lineNum, "Expected exactly 9 fields in locations.txt");
         }
 
-        std::string placeName = StringUtils::trim(parts[0]);
+        string placeName = StringUtils::trim(parts[0]);
         if (placeName.empty())
         {
             throw FileCorruptException(path, lineNum, "Empty place name in locations.txt");
@@ -787,7 +787,7 @@ int DataLoader::loadLocations(const std::string& path, LocationRecord out[], int
 
         for (int i = 0; i < ROLE_COUNT; ++i)
         {
-            std::string let = StringUtils::trim(parts[2 + i]);
+            string let = StringUtils::trim(parts[2 + i]);
             if (let.length() != 1 || let[0] < 'A' || let[0] > 'Z')
             {
                 throw FileCorruptException(path, lineNum, "Invalid clue letter '" + let +
@@ -809,16 +809,16 @@ int DataLoader::loadLocations(const std::string& path, LocationRecord out[], int
 }
 
 // Reads and validates character trait mappings from characters.txt.
-int DataLoader::loadCharacters(const std::string& path, CharacterRecord out[], int capacity)
+int DataLoader::loadCharacters(const string& path, CharacterRecord out[], int capacity)
 {
-    std::ifstream file(path);
+    ifstream file(path);
     if (!file.is_open())
     {
         throw FileNotFoundException(path);
     }
 
-    std::string heading;
-    if (!std::getline(file, heading))
+    string heading;
+    if (!getline(file, heading))
     {
         throw FileCorruptException(path, 1, "Empty characters file");
     }
@@ -828,26 +828,26 @@ int DataLoader::loadCharacters(const std::string& path, CharacterRecord out[], i
     }
 
     bool seenPos[CHARACTER_COUNT + 1] = { false };
-    std::string line;
+    string line;
     int lineNum = 1;
     int count   = 0;
 
-    while (std::getline(file, line))
+    while (getline(file, line))
     {
         ++lineNum;
-        std::string trimmed = StringUtils::trim(line);
+        string trimmed = StringUtils::trim(line);
         if (trimmed.empty()) continue;
 
-        std::string parts[13];
+        string parts[13];
         int partCount = StringUtils::splitByDelimiter(trimmed, '|', parts, 13);
         if (partCount != 12)
         {
             throw FileCorruptException(path, lineNum, "Expected exactly 12 fields in characters.txt");
         }
 
-        std::string name        = StringUtils::trim(parts[0]);
-        std::string role        = StringUtils::trim(parts[1]);
-        std::string nationality = StringUtils::trim(parts[2]);
+        string name        = StringUtils::trim(parts[0]);
+        string role        = StringUtils::trim(parts[1]);
+        string nationality = StringUtils::trim(parts[2]);
 
         int pos = 0;
         try { pos = StringUtils::parseInt(parts[3]); }
@@ -879,7 +879,7 @@ int DataLoader::loadCharacters(const std::string& path, CharacterRecord out[], i
 
         for (int i = 0; i < ROLE_COUNT; ++i)
         {
-            std::string let = StringUtils::trim(parts[4 + i]);
+            string let = StringUtils::trim(parts[4 + i]);
             if (let.length() != 1 || let[0] < 'A' || let[0] > 'Z')
             {
                 throw FileCorruptException(path, lineNum, "Invalid trait letter '" + let +
@@ -888,7 +888,7 @@ int DataLoader::loadCharacters(const std::string& path, CharacterRecord out[], i
             out[count].letters[i] = let[0];
         }
 
-        std::string culpritFlag = StringUtils::trim(parts[11]);
+        string culpritFlag = StringUtils::trim(parts[11]);
         if (culpritFlag != "0")
         {
             throw FileCorruptException(path, lineNum, "isCulprit must be '0' in characters.txt; found: " + culpritFlag);
@@ -908,17 +908,17 @@ int DataLoader::loadCharacters(const std::string& path, CharacterRecord out[], i
 }
 
 // Reads the complete formatted about screen content from about.txt.
-std::string DataLoader::loadAboutText(const std::string& path)
+string DataLoader::loadAboutText(const string& path)
 {
-    std::ifstream file(path);
+    ifstream file(path);
     if (!file.is_open())
     {
         throw FileNotFoundException(path);
     }
 
-    std::string text = "";
-    std::string line;
-    while (std::getline(file, line))
+    string text = "";
+    string line;
+    while (getline(file, line))
     {
         text += line + "\n";
     }
@@ -954,7 +954,7 @@ void DataLoader::validateConsistency(const ClueProfile profiles[],
             }
         }
 
-        std::string builtW1(w1Letters);
+        string builtW1(w1Letters);
         if (builtW1 != prof.word1)
         {
             throw FileCorruptException(FILE_LOCATIONS, 0,
@@ -974,7 +974,7 @@ void DataLoader::validateConsistency(const ClueProfile profiles[],
             }
         }
 
-        std::string builtW2(w2Letters);
+        string builtW2(w2Letters);
         if (builtW2 != prof.word2)
         {
             throw FileCorruptException(FILE_CHARACTERS, 0,
@@ -986,28 +986,28 @@ void DataLoader::validateConsistency(const ClueProfile profiles[],
 
 
 // ============================================================
-// SECTION 6B -- SCOREBOARD IMPLEMENTATION (Commit 7, Module 6)
+// SECTION 6B -- SCOREBOARD IMPLEMENTATION
 // Manages persistent match results in leader/scoreBoard.txt.
 // GameEngine is ASSOCIATED with ScoreBoard (the engine holds a pointer to it,
 // while main() owns the lifetime of the ScoreBoard instance).
 // ============================================================
 
-ScoreBoard::ScoreBoard(const std::string& path)
+ScoreBoard::ScoreBoard(const string& path)
     : filePath(path)
 {
 }
 
-std::string ScoreBoard::getFilePath() const
+string ScoreBoard::getFilePath() const
 {
     return filePath;
 }
 
-void ScoreBoard::addScore(const std::string& detectiveName,
+void ScoreBoard::addScore(const string& detectiveName,
                           bool won,
                           int credibility,
                           int turnsLeft,
-                          const std::string& culpritRole,
-                          const std::string& date)
+                          const string& culpritRole,
+                          const string& date)
 {
     // Validate detective name: must be non-empty, no space, no '|'
     if (detectiveName.empty())
@@ -1027,12 +1027,12 @@ void ScoreBoard::addScore(const std::string& detectiveName,
 
     // Check if the file already exists and inspect heading and trailing newline
     {
-        std::ifstream checkIn(filePath, std::ios::binary);
+        ifstream checkIn(filePath, ios::binary);
         if (checkIn.is_open())
         {
             fileExisted = true;
-            std::string heading;
-            if (std::getline(checkIn, heading))
+            string heading;
+            if (getline(checkIn, heading))
             {
                 if (StringUtils::trim(heading) != "Detective|Result|Credibility|Turns_Left|Culprit|Date")
                 {
@@ -1042,11 +1042,11 @@ void ScoreBoard::addScore(const std::string& detectiveName,
             }
 
             // Check if last byte is a newline to prevent line merging
-            checkIn.seekg(0, std::ios::end);
-            std::streampos sz = checkIn.tellg();
+            checkIn.seekg(0, ios::end);
+            streampos sz = checkIn.tellg();
             if (sz > 0)
             {
-                checkIn.seekg(-1, std::ios::end);
+                checkIn.seekg(-1, ios::end);
                 char lastChar = 0;
                 checkIn.get(lastChar);
                 if (lastChar != '\n')
@@ -1061,7 +1061,7 @@ void ScoreBoard::addScore(const std::string& detectiveName,
     // If file does not exist, create it with heading row in existing folder
     if (!fileExisted)
     {
-        std::ofstream newOut(filePath);
+        ofstream newOut(filePath);
         if (!newOut.is_open())
         {
             // Folder does not exist or invalid path
@@ -1073,14 +1073,14 @@ void ScoreBoard::addScore(const std::string& detectiveName,
     }
 
     // Format output fields according to specification
-    std::string resultStr  = won ? "WIN" : "LOSE";
-    std::string credStr    = StringUtils::intToString(credibility);
-    std::string turnsStr   = StringUtils::padWithZeros(turnsLeft, 2);
-    std::string culpritStr = StringUtils::spaceToUnderscore(culpritRole);
-    std::string dateStr    = date.empty() ? StringUtils::currentDateDDMMYY() : date;
+    string resultStr  = won ? "WIN" : "LOSE";
+    string credStr    = StringUtils::intToString(credibility);
+    string turnsStr   = StringUtils::padWithZeros(turnsLeft, 2);
+    string culpritStr = StringUtils::spaceToUnderscore(culpritRole);
+    string dateStr    = date.empty() ? StringUtils::currentDateDDMMYY() : date;
 
     // Append record to file
-    std::ofstream appendOut(filePath, std::ios::app);
+    ofstream appendOut(filePath, ios::app);
     if (!appendOut.is_open())
     {
         throw FileNotFoundException(filePath);
@@ -1102,14 +1102,14 @@ void ScoreBoard::addScore(const std::string& detectiveName,
 
 int ScoreBoard::getEntryCount() const
 {
-    std::ifstream file(filePath);
+    ifstream file(filePath);
     if (!file.is_open())
     {
         return 0;
     }
 
-    std::string heading;
-    if (!std::getline(file, heading))
+    string heading;
+    if (!getline(file, heading))
     {
         return 0;
     }
@@ -1120,15 +1120,15 @@ int ScoreBoard::getEntryCount() const
     }
 
     int count = 0;
-    std::string line;
+    string line;
     int lineNum = 1;
-    while (std::getline(file, line))
+    while (getline(file, line))
     {
         ++lineNum;
-        std::string trimmed = StringUtils::trim(line);
+        string trimmed = StringUtils::trim(line);
         if (trimmed.empty()) continue;
 
-        std::string parts[6];
+        string parts[6];
         int n = StringUtils::splitByDelimiter(trimmed, '|', parts, 6);
         if (n != 6)
         {
@@ -1164,16 +1164,16 @@ int ScoreBoard::getEntryCount() const
     return count;
 }
 
-void ScoreBoard::displayAll(std::ostream& out) const
+void ScoreBoard::displayAll(ostream& out) const
 {
-    std::ifstream file(filePath);
+    ifstream file(filePath);
     if (!file.is_open())
     {
         throw FileNotFoundException(filePath);
     }
 
-    std::string heading;
-    if (!std::getline(file, heading))
+    string heading;
+    if (!getline(file, heading))
     {
         out << "No games recorded yet.\n";
         return;
@@ -1186,25 +1186,25 @@ void ScoreBoard::displayAll(std::ostream& out) const
 
     struct ScoreRow
     {
-        std::string detective;
-        std::string result;
-        std::string credibility;
-        std::string turnsLeft;
-        std::string culprit;
-        std::string date;
+        string detective;
+        string result;
+        string credibility;
+        string turnsLeft;
+        string culprit;
+        string date;
     };
 
     DynamicArray<ScoreRow> rows(8);
-    std::string line;
+    string line;
     int lineNum = 1;
 
-    while (std::getline(file, line))
+    while (getline(file, line))
     {
         ++lineNum;
-        std::string trimmed = StringUtils::trim(line);
+        string trimmed = StringUtils::trim(line);
         if (trimmed.empty()) continue;
 
-        std::string parts[6];
+        string parts[6];
         int n = StringUtils::splitByDelimiter(trimmed, '|', parts, 6);
         if (n != 6)
         {
@@ -1286,9 +1286,9 @@ void ScoreBoard::displayAll(std::ostream& out) const
         out << "-+\n";
     };
 
-    auto padRight = [](const std::string& str, int width) -> std::string
+    auto padRight = [](const string& str, int width) -> string
     {
-        std::string res = str;
+        string res = str;
         while (static_cast<int>(res.length()) < width)
         {
             res += ' ';
@@ -1322,17 +1322,17 @@ void ScoreBoard::displayAll(std::ostream& out) const
 
 
 // ============================================================
-// SECTION 5 -- CHARACTER HIERARCHY IMPLEMENTATIONS (Commit 3)
+// SECTION 5 -- CHARACTER HIERARCHY IMPLEMENTATIONS
 // ============================================================
 
 // Static live-object counter initialization
 int Character::liveCount = 0;
 
 // Default nationality for Detective
-const std::string Detective::DEFAULT_NATIONALITY = "Malay";
+const string Detective::DEFAULT_NATIONALITY = "Malay";
 
 // Character Base Implementation
-Character::Character(const std::string& name, const std::string& role, const std::string& nat)
+Character::Character(const string& name, const string& role, const string& nat)
     : characterName(name), characterRole(role), nationality(nat), isCulprit(false)
 {
     ++liveCount;
@@ -1364,17 +1364,17 @@ Character::~Character()
     --liveCount;
 }
 
-std::string Character::getName() const
+string Character::getName() const
 {
     return characterName;
 }
 
-std::string Character::getRole() const
+string Character::getRole() const
 {
     return characterRole;
 }
 
-std::string Character::getNationality() const
+string Character::getNationality() const
 {
     return nationality;
 }
@@ -1411,7 +1411,7 @@ int Character::getLiveCount()
 
 
 // Victim Implementation
-Victim::Victim(const std::string& name, const std::string& nat, char letter, int pos)
+Victim::Victim(const string& name, const string& nat, char letter, int pos)
     : Character(name, "Victim", nat),
       letterClueChar(letter),
       boardPosChar(pos),
@@ -1438,7 +1438,7 @@ WordRow Victim::getClueRow() const
     return clueRowChar;
 }
 
-void Victim::display(std::ostream& out) const
+void Victim::display(ostream& out) const
 {
     out << StringUtils::formatPersonName(getName())
         << " [Victim] - Nationality: " << getNationality();
@@ -1465,14 +1465,14 @@ int Victim::getMinimumCredibility() const
 
 
 // Detective Implementation
-Detective::Detective(const std::string& name, int startingCredibility)
+Detective::Detective(const string& name, int startingCredibility)
     : Character(name, "Detective", DEFAULT_NATIONALITY),
       credibility(startingCredibility),
       turns(0),
       locationRack(7),
       characterRack(8)
 {
-    solvedWords = new std::string[2];
+    solvedWords = new string[2];
     solvedWords[0] = "";
     solvedWords[1] = "";
 }
@@ -1484,7 +1484,7 @@ Detective::Detective(const Detective& other)
       locationRack(other.locationRack),
       characterRack(other.characterRack)
 {
-    solvedWords = new std::string[2];
+    solvedWords = new string[2];
     solvedWords[0] = other.solvedWords[0];
     solvedWords[1] = other.solvedWords[1];
 }
@@ -1541,12 +1541,12 @@ int Detective::getTurnsUsed() const
     return turns;
 }
 
-void Detective::setSolvedWord(WordRow row, const std::string& word)
+void Detective::setSolvedWord(WordRow row, const string& word)
 {
     solvedWords[static_cast<int>(row)] = word;
 }
 
-std::string Detective::getSolvedWord(WordRow row) const
+string Detective::getSolvedWord(WordRow row) const
 {
     return solvedWords[static_cast<int>(row)];
 }
@@ -1584,7 +1584,7 @@ TileRack& Detective::getRack(WordRow row)
     return (row == WordRow::Word1) ? locationRack : characterRack;
 }
 
-void Detective::displayRacks(std::ostream& out) const
+void Detective::displayRacks(ostream& out) const
 {
     out << "Rack 1 (Locations): ";
     locationRack.display(out);
@@ -1594,7 +1594,7 @@ void Detective::displayRacks(std::ostream& out) const
     out << "\n";
 }
 
-void Detective::display(std::ostream& out) const
+void Detective::display(ostream& out) const
 {
     out << StringUtils::formatPersonName(getName())
         << " [Detective] - Credibility: " << credibility
@@ -1605,7 +1605,7 @@ void Detective::display(std::ostream& out) const
 
 
 // Suspect Abstract Implementation
-Suspect::Suspect(const std::string& name, const std::string& role, const std::string& nat,
+Suspect::Suspect(const string& name, const string& role, const string& nat,
                  char letter, int pos)
     : Character(name, role, nat),
       letterClueChar(letter),
@@ -1669,8 +1669,8 @@ bool Suspect::isSuspect() const
 
 
 // BusinessRelations Implementation
-BusinessRelations::BusinessRelations(const std::string& name, const std::string& role,
-                                     const std::string& nat, char letter, int pos)
+BusinessRelations::BusinessRelations(const string& name, const string& role,
+                                     const string& nat, char letter, int pos)
     : Suspect(name, role, nat, letter, pos)
 {
 }
@@ -1679,7 +1679,7 @@ BusinessRelations::~BusinessRelations()
 {
 }
 
-void BusinessRelations::display(std::ostream& out) const
+void BusinessRelations::display(ostream& out) const
 {
     out << StringUtils::formatPersonName(getName())
         << " [" << getRole() << "] - Nationality: " << getNationality();
@@ -1687,8 +1687,8 @@ void BusinessRelations::display(std::ostream& out) const
 
 
 // CloseRelations Implementation
-CloseRelations::CloseRelations(const std::string& name, const std::string& role,
-                               const std::string& nat, char letter, int pos)
+CloseRelations::CloseRelations(const string& name, const string& role,
+                               const string& nat, char letter, int pos)
     : Suspect(name, role, nat, letter, pos)
 {
 }
@@ -1697,7 +1697,7 @@ CloseRelations::~CloseRelations()
 {
 }
 
-void CloseRelations::display(std::ostream& out) const
+void CloseRelations::display(ostream& out) const
 {
     out << StringUtils::formatPersonName(getName())
         << " [" << getRole() << "] - Nationality: " << getNationality();
@@ -1705,7 +1705,7 @@ void CloseRelations::display(std::ostream& out) const
 
 
 // HouseHelp Implementation
-HouseHelp::HouseHelp(const std::string& name, const std::string& role, const std::string& nat,
+HouseHelp::HouseHelp(const string& name, const string& role, const string& nat,
                      char letter, int pos)
     : Suspect(name, role, nat, letter, pos)
 {
@@ -1720,7 +1720,7 @@ int HouseHelp::getMinimumCredibility() const
     return 0;
 }
 
-void HouseHelp::display(std::ostream& out) const
+void HouseHelp::display(ostream& out) const
 {
     out << StringUtils::formatPersonName(getName())
         << " [" << getRole() << "] - Nationality: " << getNationality();
@@ -1728,7 +1728,7 @@ void HouseHelp::display(std::ostream& out) const
 
 
 // Cook Implementation
-Cook::Cook(const std::string& name, const std::string& nat, char letter, int pos)
+Cook::Cook(const string& name, const string& nat, char letter, int pos)
     : HouseHelp(name, "Cook", nat, letter, pos)
 {
 }
@@ -1737,7 +1737,7 @@ Cook::~Cook()
 {
 }
 
-void Cook::display(std::ostream& out) const
+void Cook::display(ostream& out) const
 {
     out << StringUtils::formatPersonName(getName())
         << " [Cook] - Nationality: " << getNationality();
@@ -1745,7 +1745,7 @@ void Cook::display(std::ostream& out) const
 
 
 // Guard Implementation
-Guard::Guard(const std::string& name, const std::string& nat, char letter, int pos)
+Guard::Guard(const string& name, const string& nat, char letter, int pos)
     : HouseHelp(name, "Guard", nat, letter, pos)
 {
 }
@@ -1754,7 +1754,7 @@ Guard::~Guard()
 {
 }
 
-void Guard::display(std::ostream& out) const
+void Guard::display(ostream& out) const
 {
     out << StringUtils::formatPersonName(getName())
         << " [Guard] - Nationality: " << getNationality();
@@ -1762,7 +1762,7 @@ void Guard::display(std::ostream& out) const
 
 
 // Servant Implementation
-Servant::Servant(const std::string& name, const std::string& nat, char letter, int pos)
+Servant::Servant(const string& name, const string& nat, char letter, int pos)
     : HouseHelp(name, "Servant", nat, letter, pos)
 {
 }
@@ -1771,7 +1771,7 @@ Servant::~Servant()
 {
 }
 
-void Servant::display(std::ostream& out) const
+void Servant::display(ostream& out) const
 {
     out << StringUtils::formatPersonName(getName())
         << " [Servant] - Nationality: " << getNationality();
@@ -1779,7 +1779,7 @@ void Servant::display(std::ostream& out) const
 
 
 // Partner Implementation
-Partner::Partner(const std::string& name, const std::string& nat, int number, char letter, int pos)
+Partner::Partner(const string& name, const string& nat, int number, char letter, int pos)
     : Suspect(name, (number == 1 ? "Partner 1" : "Partner 2"), nat, letter, pos),
       BusinessRelations(name, (number == 1 ? "Partner 1" : "Partner 2"), nat, letter, pos),
       partnerNumber(number)
@@ -1800,7 +1800,7 @@ int Partner::getMinimumCredibility() const
     return MIN_CREDIBILITY_INTERVIEW;
 }
 
-void Partner::display(std::ostream& out) const
+void Partner::display(ostream& out) const
 {
     out << StringUtils::formatPersonName(getName())
         << " [" << getRole() << "] - Nationality: " << getNationality();
@@ -1808,7 +1808,7 @@ void Partner::display(std::ostream& out) const
 
 
 // PA Implementation (resolves diamond inheritance from BusinessRelations and CloseRelations)
-PA::PA(const std::string& name, const std::string& nat, char letter, int pos)
+PA::PA(const string& name, const string& nat, char letter, int pos)
     : Suspect(name, "PA", nat, letter, pos),
       BusinessRelations(name, "PA", nat, letter, pos),
       CloseRelations(name, "PA", nat, letter, pos)
@@ -1824,7 +1824,7 @@ int PA::getMinimumCredibility() const
     return MIN_CREDIBILITY_INTERVIEW;
 }
 
-void PA::display(std::ostream& out) const
+void PA::display(ostream& out) const
 {
     out << StringUtils::formatPersonName(getName())
         << " [PA] - Nationality: " << getNationality();
@@ -1832,7 +1832,7 @@ void PA::display(std::ostream& out) const
 
 
 // Child Implementation
-Child::Child(const std::string& name, const std::string& nat, char letter, int pos, int a)
+Child::Child(const string& name, const string& nat, char letter, int pos, int a)
     : Suspect(name, "Child", nat, letter, pos),
       CloseRelations(name, "Child", nat, letter, pos),
       age(a)
@@ -1858,7 +1858,7 @@ int Child::getMinimumCredibility() const
     return MIN_CREDIBILITY_INTERVIEW;
 }
 
-void Child::display(std::ostream& out) const
+void Child::display(ostream& out) const
 {
     out << StringUtils::formatPersonName(getName())
         << " [Child, Age: " << age << "] - Nationality: " << getNationality();
@@ -1876,7 +1876,7 @@ Character* CharacterFactory::create(const CharacterRecord& record, int culpritCo
 
     char letter = record.letters[culpritColumn];
     int pos     = record.word2Pos;
-    std::string role = StringUtils::trim(record.role);
+    string role = StringUtils::trim(record.role);
 
     if (role == "Victim")
     {
@@ -1918,13 +1918,13 @@ Character* CharacterFactory::create(const CharacterRecord& record, int culpritCo
 
 
 // ============================================================
-// SECTION 6 -- BOARD CLASSES IMPLEMENTATIONS (Commit 4 Raw DMA)
+// SECTION 6 -- BOARD CLASSES IMPLEMENTATIONS
 // All comments in this section use single-line style (//) to avoid
-// nested block comment syntax issues when refactoring in Commit 6.
+// nested comments.
 // ============================================================
 
 // ============================================================
-// EQUALITY OPERATORS (Commit 7, Module 11)
+// EQUALITY OPERATORS
 // ============================================================
 
 // Tile equality operator: compares tileLetter only per project manual specifications
@@ -1955,12 +1955,12 @@ bool Clue::operator!=(const Clue& other) const
 
 
 // ============================================================
-// FRIEND STREAM OPERATORS (Commit 7, Module 11)
+// FRIEND STREAM OPERATORS
 // ============================================================
 
 // Stream insertion operator for Tile: prints [L] if filled or [ ] if unfilled
 // Friend access allows inspecting filled and tileLetter directly in stream context
-std::ostream& operator<<(std::ostream& out, const Tile& tile)
+ostream& operator<<(ostream& out, const Tile& tile)
 {
     if (tile.filled)
     {
@@ -1975,7 +1975,7 @@ std::ostream& operator<<(std::ostream& out, const Tile& tile)
 
 // Stream extraction operator for Tile: reads one letter and marks tile filled
 // Friend access permits direct mutation of tile fields without public setter boilerplate
-std::istream& operator>>(std::istream& in, Tile& tile)
+istream& operator>>(istream& in, Tile& tile)
 {
     char c = ' ';
     if (in >> c)
@@ -1989,7 +1989,7 @@ std::istream& operator>>(std::istream& in, Tile& tile)
 // Stream insertion operator for Location: prints room name and Searched / NOT Searched
 // Never prints the hidden letterClueLoc to maintain mystery integrity
 // Friend access allows inspecting locSearchFlag and locName directly
-std::ostream& operator<<(std::ostream& out, const Location& loc)
+ostream& operator<<(ostream& out, const Location& loc)
 {
     out << loc.locName << " (" << (loc.locSearchFlag ? "Searched" : "NOT Searched") << ")";
     return out;
@@ -1997,9 +1997,9 @@ std::ostream& operator<<(std::ostream& out, const Location& loc)
 
 // Stream extraction operator for Location: reads name, letter, position
 // Friend access allows deserializing into all internal Location fields in one operation
-std::istream& operator>>(std::istream& in, Location& loc)
+istream& operator>>(istream& in, Location& loc)
 {
-    std::string name;
+    string name;
     char letter = ' ';
     int pos = 0;
     if (in >> name >> letter >> pos)
@@ -2015,7 +2015,7 @@ std::istream& operator>>(std::istream& in, Location& loc)
 
 // Stream insertion operator for Character: polymorphic display delegation
 // Non-member operator provides standard stream syntax while delegating to virtual display()
-std::ostream& operator<<(std::ostream& out, const Character& character)
+ostream& operator<<(ostream& out, const Character& character)
 {
     character.display(out);
     return out;
@@ -2023,9 +2023,9 @@ std::ostream& operator<<(std::ostream& out, const Character& character)
 
 // Stream extraction operator for Character: reads one token into private characterName
 // Friend access is strictly required to modify private member characterName directly
-std::istream& operator>>(std::istream& in, Character& character)
+istream& operator>>(istream& in, Character& character)
 {
-    std::string token;
+    string token;
     if (in >> token)
     {
         character.characterName = token;
@@ -2034,14 +2034,14 @@ std::istream& operator>>(std::istream& in, Character& character)
 }
 
 // Stream insertion operator for TileRack
-std::ostream& operator<<(std::ostream& out, const TileRack& rack)
+ostream& operator<<(ostream& out, const TileRack& rack)
 {
     rack.display(out);
     return out;
 }
 
 // Stream insertion operator for Scrabble
-std::ostream& operator<<(std::ostream& out, const Scrabble& scrabble)
+ostream& operator<<(ostream& out, const Scrabble& scrabble)
 {
     scrabble.display(out);
     return out;
@@ -2050,7 +2050,7 @@ std::ostream& operator<<(std::ostream& out, const Scrabble& scrabble)
 // Stream extraction operator for Scrabble: reads row (1 or 2), position, letter,
 // builds a Clue, and calls placeLetter (which validates and may throw)
 // Friend access integrates extraction directly with board member functions
-std::istream& operator>>(std::istream& in, Scrabble& scrabble)
+istream& operator>>(istream& in, Scrabble& scrabble)
 {
     int rowNum = 0;
     int pos = 0;
@@ -2065,7 +2065,7 @@ std::istream& operator>>(std::istream& in, Scrabble& scrabble)
 }
 
 // ------------------------------------------------------------
-// RAW DMA VERSION (Modules 4 and 5) - kept for reference, replaced by DynamicArray<T> in Module 8
+// Manual dynamic memory version - kept for viva reference:
 // ------------------------------------------------------------
 // TileRack::TileRack(int cap)
 //     : capacity(cap), count(0)
@@ -2264,7 +2264,7 @@ std::istream& operator>>(std::istream& in, Scrabble& scrabble)
 //     return false;
 // }
 // 
-// void TileRack::display(std::ostream& out) const
+// void TileRack::display(ostream& out) const
 // {
 //     if (isEmpty())
 //     {
@@ -2284,7 +2284,7 @@ std::istream& operator>>(std::istream& in, Scrabble& scrabble)
 // }
 
 // ------------------------------------------------------------
-// REFACTORED TILERACK (Module 8) - using DynamicArray<T>
+// TILERACK IMPLEMENTATION - using DynamicArray<T>
 // ------------------------------------------------------------
 TileRack::TileRack(int cap)
     : tiles(cap > 0 ? cap : 4),
@@ -2452,7 +2452,7 @@ bool TileRack::isPlaced(int position) const
     return false;
 }
 
-void TileRack::display(std::ostream& out) const
+void TileRack::display(ostream& out) const
 {
     if (isEmpty())
     {
@@ -2571,10 +2571,10 @@ TileRack TileRack::operator+(const TileRack& other) const
     return result;
 }
 
-// Returns all stored letters in order as unified clue text (Module 11)
-std::string TileRack::getClueText() const
+// Returns all stored letters in order as unified clue text 
+string TileRack::getClueText() const
 {
-    std::string text = "";
+    string text = "";
     int sz = tiles.getSize();
     for (int i = 0; i < sz; ++i)
     {
@@ -2585,7 +2585,7 @@ std::string TileRack::getClueText() const
 
 
 // ------------------------------------------------------------
-// RAW DMA VERSION (Modules 4 and 5) - kept for reference, replaced by DynamicArray<T> in Module 8
+// Manual dynamic memory version - kept for viva reference:
 // ------------------------------------------------------------
 // Scrabble::Scrabble()
 //     : targetsLoaded(false)
@@ -2600,7 +2600,7 @@ std::string TileRack::getClueText() const
 //     grid[1] = new Tile[8];
 // }
 // 
-// Scrabble::Scrabble(const std::string& word1, const std::string& word2)
+// Scrabble::Scrabble(const string& word1, const string& word2)
 //     : targetsLoaded(false)
 // {
 //     rowLength[0] = 7;
@@ -2675,7 +2675,7 @@ std::string TileRack::getClueText() const
 //     grid = nullptr;
 // }
 // 
-// void Scrabble::loadTargetWords(const std::string& word1, const std::string& word2)
+// void Scrabble::loadTargetWords(const string& word1, const string& word2)
 // {
 //     if (word1.length() != 7 || !StringUtils::isAllLetters(word1))
 //     {
@@ -2788,10 +2788,10 @@ std::string TileRack::getClueText() const
 //     return filledCount;
 // }
 // 
-// std::string Scrabble::getRowString(WordRow row) const
+// string Scrabble::getRowString(WordRow row) const
 // {
 //     int r = static_cast<int>(row);
-//     std::string s = "";
+//     string s = "";
 //     for (int i = 0; i < rowLength[r]; ++i)
 //     {
 //         s += (grid[r][i].filled ? grid[r][i].tileLetter : '_');
@@ -2799,12 +2799,12 @@ std::string TileRack::getClueText() const
 //     return s;
 // }
 // 
-// std::string Scrabble::getTargetWord(WordRow row) const
+// string Scrabble::getTargetWord(WordRow row) const
 // {
 //     return targetWord[static_cast<int>(row)];
 // }
 // 
-// void Scrabble::verifyWord(WordRow row, const std::string& typedWord) const
+// void Scrabble::verifyWord(WordRow row, const string& typedWord) const
 // {
 //     int r = static_cast<int>(row);
 //     if (!isRowComplete(row))
@@ -2818,7 +2818,7 @@ std::string TileRack::getClueText() const
 //     }
 // }
 // 
-// void Scrabble::display(std::ostream& out) const
+// void Scrabble::display(ostream& out) const
 // {
 //     out << "Word 1: ";
 //     for (int i = 0; i < rowLength[0]; ++i)
@@ -2857,7 +2857,7 @@ std::string TileRack::getClueText() const
 // }
 
 // ------------------------------------------------------------
-// REFACTORED SCRABBLE (Module 8) - using DynamicArray<Tile>
+// SCRABBLE IMPLEMENTATION - using DynamicArray<Tile>
 // ------------------------------------------------------------
 Scrabble::Scrabble()
     : targetsLoaded(false)
@@ -2871,7 +2871,7 @@ Scrabble::Scrabble()
     rows[1].resize(8);
 }
 
-Scrabble::Scrabble(const std::string& word1, const std::string& word2)
+Scrabble::Scrabble(const string& word1, const string& word2)
     : targetsLoaded(false)
 {
     rowLength[0] = 7;
@@ -2918,7 +2918,7 @@ Scrabble::~Scrabble()
     // DynamicArray members automatically release their own dynamic heap memory.
 }
 
-void Scrabble::loadTargetWords(const std::string& word1, const std::string& word2)
+void Scrabble::loadTargetWords(const string& word1, const string& word2)
 {
     if (word1.length() != 7 || !StringUtils::isAllLetters(word1))
     {
@@ -2979,7 +2979,7 @@ void Scrabble::placeLetter(const Clue& clue)
         throw SlotFilledException(clue.cluePosition);
     }
 
-    // Verify letter matching using Tile::operator== (Module 11)
+    // Verify letter matching using Tile::operator== 
     Tile providedTile{clue.clueLetter, true};
     Tile expectedTile{targetWord[r][idx], true};
     if (providedTile != expectedTile)
@@ -3040,10 +3040,10 @@ int Scrabble::getFilledCount(WordRow row) const
     return filledCount;
 }
 
-std::string Scrabble::getRowString(WordRow row) const
+string Scrabble::getRowString(WordRow row) const
 {
     int r = static_cast<int>(row);
-    std::string s = "";
+    string s = "";
     for (int i = 0; i < rowLength[r]; ++i)
     {
         s += (rows[r][i].filled ? rows[r][i].tileLetter : '_');
@@ -3051,12 +3051,12 @@ std::string Scrabble::getRowString(WordRow row) const
     return s;
 }
 
-std::string Scrabble::getTargetWord(WordRow row) const
+string Scrabble::getTargetWord(WordRow row) const
 {
     return targetWord[static_cast<int>(row)];
 }
 
-void Scrabble::verifyWord(WordRow row, const std::string& typedWord) const
+void Scrabble::verifyWord(WordRow row, const string& typedWord) const
 {
     int r = static_cast<int>(row);
     if (!isRowComplete(row))
@@ -3070,7 +3070,7 @@ void Scrabble::verifyWord(WordRow row, const std::string& typedWord) const
     }
 }
 
-void Scrabble::display(std::ostream& out) const
+void Scrabble::display(ostream& out) const
 {
     out << "Word 1: ";
     for (int i = 0; i < rowLength[0]; ++i)
@@ -3110,7 +3110,7 @@ void Scrabble::display(std::ostream& out) const
 
 
 // ------------------------------------------------------------
-// RAW DMA VERSION (Modules 4 and 5) - kept for reference, replaced by DynamicArray<T> in Module 8
+// Manual dynamic memory version - kept for viva reference:
 // ------------------------------------------------------------
 // Cottage::Cottage()
 //     : locations(nullptr),
@@ -3254,7 +3254,7 @@ void Scrabble::display(std::ostream& out) const
 //     return c;
 // }
 // 
-// std::string Cottage::getLocationName(int number) const
+// string Cottage::getLocationName(int number) const
 // {
 //     if (number < 1 || number > locationCount)
 //     {
@@ -3281,7 +3281,7 @@ void Scrabble::display(std::ostream& out) const
 //     return (locationCount > 0 && getSearchedCount() == locationCount);
 // }
 // 
-// void Cottage::displayLocations(std::ostream& out) const
+// void Cottage::displayLocations(ostream& out) const
 // {
 //     for (int i = 1; i <= locationCount; ++i)
 //     {
@@ -3291,7 +3291,7 @@ void Scrabble::display(std::ostream& out) const
 // }
 
 // ------------------------------------------------------------
-// REFACTORED COTTAGE (Module 8) - using DynamicArray<Location>
+// COTTAGE IMPLEMENTATION - using DynamicArray<Location>
 // ------------------------------------------------------------
 Cottage::Cottage()
     : locations(4)
@@ -3383,7 +3383,7 @@ Clue Cottage::getLocationClue(int number) const
     return c;
 }
 
-std::string Cottage::getLocationName(int number) const
+string Cottage::getLocationName(int number) const
 {
     if (number < 1 || number > locations.getSize())
     {
@@ -3410,7 +3410,7 @@ bool Cottage::allSearched() const
     return (locations.getSize() > 0 && getSearchedCount() == locations.getSize());
 }
 
-void Cottage::displayLocations(std::ostream& out) const
+void Cottage::displayLocations(ostream& out) const
 {
     for (int i = 1; i <= locations.getSize(); ++i)
     {
@@ -3419,7 +3419,7 @@ void Cottage::displayLocations(std::ostream& out) const
     }
 }
 
-std::ostream& operator<<(std::ostream& out, const Cottage& cottage)
+ostream& operator<<(ostream& out, const Cottage& cottage)
 {
     cottage.displayLocations(out);
     return out;
@@ -3427,48 +3427,29 @@ std::ostream& operator<<(std::ostream& out, const Cottage& cottage)
 
 
 // ============================================================
-// SECTION 9 -- CONSOLE UTILITIES (Commit 8)
+// SECTION 9 -- CONSOLE UTILITIES
 // ============================================================
 
 // Static member definition: starts false; set to true when cin hits EOF.
 bool ConsoleUtils::inputClosed = false;
-bool ConsoleUtils::selfTestMode = false;
-
-void ConsoleUtils::setSelfTestMode(bool enabled)
-{
-    selfTestMode = enabled;
-}
-
-bool ConsoleUtils::isSelfTestMode()
-{
-    return selfTestMode;
-}
 
 // clearScreen() calls the Windows system command to wipe the terminal.
-// Using system("cls") from <cstdlib> which is already included.
 void ConsoleUtils::clearScreen()
 {
-    if (!selfTestMode)
-    {
-        system("cls");
-    }
+    system("cls");
 }
 
-// readLine() shows a prompt then reads one full line using std::getline.
-// If getline fails (EOF on a piped test script), it sets inputClosed
+// readLine() shows a prompt then reads one full line using getline.
+// If getline fails (EOF on redirected input), it sets inputClosed
 // so callers can break out of their loops instead of blocking forever.
-std::string ConsoleUtils::readLine(const std::string& prompt)
+string ConsoleUtils::readLine(const string& prompt)
 {
-    if (selfTestMode)
-    {
-        return "";
-    }
-    std::string line;
+    string line;
     if (!prompt.empty())
     {
-        std::cout << prompt;
+        cout << prompt;
     }
-    if (!std::getline(std::cin, line))
+    if (!getline(cin, line))
     {
         inputClosed = true;
         return "";
@@ -3480,7 +3461,7 @@ std::string ConsoleUtils::readLine(const std::string& prompt)
 // that falls within [minVal, maxVal].  Internally catches parse errors
 // and out-of-range values and re-prompts rather than propagating them.
 // Returns minVal when inputClosed becomes true so the caller can exit cleanly.
-int ConsoleUtils::readIntInRange(const std::string& prompt, int minVal, int maxVal)
+int ConsoleUtils::readIntInRange(const string& prompt, int minVal, int maxVal)
 {
     while (true)
     {
@@ -3489,7 +3470,7 @@ int ConsoleUtils::readIntInRange(const std::string& prompt, int minVal, int maxV
             return minVal; // safe sentinel so the caller can detect EOF via isInputClosed()
         }
 
-        std::string raw = readLine(prompt);
+        string raw = readLine(prompt);
 
         if (inputClosed)
         {
@@ -3501,7 +3482,7 @@ int ConsoleUtils::readIntInRange(const std::string& prompt, int minVal, int maxV
             int value = StringUtils::parseInt(raw);
             if (value < minVal || value > maxVal)
             {
-                std::cout << "  Please enter a number between " << minVal
+                cout << "  Please enter a number between " << minVal
                           << " and " << maxVal << ".\n";
                 continue;
             }
@@ -3509,7 +3490,7 @@ int ConsoleUtils::readIntInRange(const std::string& prompt, int minVal, int maxV
         }
         catch (const InvalidInputException&)
         {
-            std::cout << "  Invalid input. Please enter a number between "
+            cout << "  Invalid input. Please enter a number between "
                       << minVal << " and " << maxVal << ".\n";
         }
     }
@@ -3517,7 +3498,7 @@ int ConsoleUtils::readIntInRange(const std::string& prompt, int minVal, int maxV
 
 // readYesNo() loops until the player types y/Y/n/N or stdin closes.
 // Returns true for yes, false for no or EOF -- never blocks forever.
-bool ConsoleUtils::readYesNo(const std::string& prompt)
+bool ConsoleUtils::readYesNo(const string& prompt)
 {
     while (true)
     {
@@ -3526,7 +3507,7 @@ bool ConsoleUtils::readYesNo(const std::string& prompt)
             return false; // treat EOF as "no"
         }
 
-        std::string raw = readLine(prompt + " (y/n): ");
+        string raw = readLine(prompt + " (y/n): ");
 
         if (inputClosed)
         {
@@ -3540,7 +3521,7 @@ bool ConsoleUtils::readYesNo(const std::string& prompt)
             if (ch == 'n' || ch == 'N') { return false; }
         }
 
-        std::cout << "  Please type y or n.\n";
+        cout << "  Please type y or n.\n";
     }
 }
 
@@ -3553,7 +3534,7 @@ bool ConsoleUtils::isInputClosed()
 
 
 // ============================================================
-// SECTION 10 -- GAME ENGINE SINGLETON (Commit 8)
+// SECTION 10 -- GAME ENGINE SINGLETON
 // ============================================================
 
 // Static instance pointer starts null; created on first getInstance() call.
@@ -3569,18 +3550,17 @@ GameEngine::GameEngine()
       scoreBoard(nullptr),
       rules(),
       state(GameState::Menu),
-      culpritColumn(0),
-      forcedCulpritColumn(-1)  // -1 means pick at random each round
+      culpritColumn(0)
 {
     // Seed the global random number generator once per engine lifetime.
     // Combines time with the process stack address (ASLR) and clock ticks
     // so rapid successive executions in automated test runners receive distinct seeds.
     int stackMarker = 0;
     unsigned long long stackAddr = reinterpret_cast<unsigned long long>(&stackMarker);
-    unsigned int seed = static_cast<unsigned int>(std::time(nullptr));
+    unsigned int seed = static_cast<unsigned int>(time(nullptr));
     seed ^= static_cast<unsigned int>(stackAddr & 0xFFFFFFFFU);
     seed ^= static_cast<unsigned int>((stackAddr >> 16) & 0xFFFFFFFFU);
-    seed ^= static_cast<unsigned int>(std::clock());
+    seed ^= static_cast<unsigned int>(clock());
     srand(seed);
 
     // Initialise all cast slots to null so the destructor can safely
@@ -3631,25 +3611,11 @@ void GameEngine::attachScoreBoard(ScoreBoard* sb)
     scoreBoard = sb;
 }
 
-// setForcedCulprit() lets the --culprit command-line flag pre-select the
-// culprit for testing without randomness.  oneToSeven maps 1=Cook...7=Child.
-// Values outside [1,7] are invalid and throw to prevent bad test setups.
-void GameEngine::setForcedCulprit(int oneToSeven)
-{
-    if (oneToSeven < 1 || oneToSeven > 7)
-    {
-        throw InvalidInputException(
-            "Culprit column must be 1 (Cook) to 7 (Child); received: " +
-            StringUtils::intToString(oneToSeven));
-    }
-    forcedCulpritColumn = oneToSeven - 1; // convert to 0-based index
-}
-
 // sanitiseName() validates and cleans a raw detective name entered by the player.
 // Rules: not empty, not longer than 20 chars, no pipe '|' or control chars (<32),
 // and spaces get replaced by the chosen replacement character (_ or .).
 // Throws InvalidInputException describing exactly which rule was broken.
-std::string GameEngine::sanitiseName(const std::string& raw, char spaceReplacement)
+string GameEngine::sanitiseName(const string& raw, char spaceReplacement)
 {
     // Reject empty names immediately -- the player must provide something
     if (raw.empty())
@@ -3667,7 +3633,7 @@ std::string GameEngine::sanitiseName(const std::string& raw, char spaceReplaceme
     }
 
     // Build the sanitised result, checking each character along the way
-    std::string result = "";
+    string result = "";
     for (int i = 0; i < static_cast<int>(raw.size()); ++i)
     {
         char c = raw[i];
@@ -3703,7 +3669,7 @@ std::string GameEngine::sanitiseName(const std::string& raw, char spaceReplaceme
 // loadRulesOrDefaults() tries to load rules from the given path.
 // If the file is missing or corrupt it silently falls back to defaults
 // and sets usedDefaults = true so the caller can warn the player.
-RulesConfig GameEngine::loadRulesOrDefaults(const std::string& path, bool& usedDefaults)
+RulesConfig GameEngine::loadRulesOrDefaults(const string& path, bool& usedDefaults)
 {
     try
     {
@@ -3728,14 +3694,14 @@ RulesConfig GameEngine::loadRulesOrDefaults(const std::string& path, bool& usedD
 // Cottage and Scrabble board for the culprit's words, and resets the Detective.
 // Fatal data errors (FileNotFound, FileCorrupt) propagate up to run() which
 // reports them and returns to the main menu.
-void GameEngine::beginRound(const std::string& detectiveName)
+void GameEngine::beginRound(const string& detectiveName)
 {
     // 1. Load rules, falling back to defaults if the file is missing or corrupt.
     bool usedDefaults = false;
     rules = loadRulesOrDefaults(DataLoader::FILE_RULES, usedDefaults);
     if (usedDefaults)
     {
-        std::cout << "\n  [WARNING] rules.txt could not be loaded -- using default rules.\n\n";
+        cout << "\n  [WARNING] rules.txt could not be loaded -- using default rules.\n\n";
     }
 
     // 2. Load clue profiles, locations and characters from their data files.
@@ -3745,15 +3711,8 @@ void GameEngine::beginRound(const std::string& detectiveName)
     DataLoader::loadCharacters(DataLoader::FILE_CHARACTERS, characterRecords, DataLoader::CHARACTER_COUNT);
     DataLoader::validateConsistency(profiles, locationRecords, characterRecords);
 
-    // 3. Pick the culprit -- use forced column if set, otherwise random.
-    if (forcedCulpritColumn >= 0)
-    {
-        culpritColumn = forcedCulpritColumn;
-    }
-    else
-    {
-        culpritColumn = rand() % DataLoader::ROLE_COUNT;
-    }
+    // 3. Pick the culprit randomly among the 7 suspect roles.
+    culpritColumn = rand() % DataLoader::ROLE_COUNT;
 
     // 4. Delete any characters from a previous round, then rebuild the full cast.
     for (int i = 0; i < CAST_SIZE; ++i)
@@ -3766,7 +3725,7 @@ void GameEngine::beginRound(const std::string& detectiveName)
     // The culprit's role in the profile may use underscores (e.g. "Partner_1"),
     // while the character records may use spaces ("Partner 1").  Normalise both
     // sides to spaces for a reliable match.
-    std::string culpritRoleNorm =
+    string culpritRoleNorm =
         StringUtils::replaceChar(profiles[culpritColumn].culpritRole, '_', ' ');
 
     for (int i = 0; i < DataLoader::CHARACTER_COUNT; ++i)
@@ -3778,7 +3737,7 @@ void GameEngine::beginRound(const std::string& detectiveName)
 
         // Compare normalised role strings to identify the culprit character.
         // GameEngine is a friend of Character so it can directly set the private field.
-        std::string charRoleNorm =
+        string charRoleNorm =
             StringUtils::replaceChar(characterRecords[i].role, '_', ' ');
 
         if (StringUtils::equalsIgnoreCase(charRoleNorm, culpritRoleNorm))
@@ -3803,30 +3762,30 @@ void GameEngine::beginRound(const std::string& detectiveName)
     state = GameState::Playing;
 
     // 10. Confirm the round has started without revealing the culprit's identity.
-    std::cout << "\n";
-    std::cout << "+============================================================+\n";
-    std::cout << "|   A culprit has been secretly chosen. The game begins!     |\n";
-    std::cout << "+============================================================+\n";
-    std::cout << "\n";
+    cout << "\n";
+    cout << "+============================================================+\n";
+    cout << "|   A culprit has been secretly chosen. The game begins!     |\n";
+    cout << "+============================================================+\n";
+    cout << "\n";
 }
 
 // askDetectiveName() handles the full name-input loop for the New Game flow.
 // It enforces the naming rules and asks the player how to handle spaces.
-std::string GameEngine::askDetectiveName()
+string GameEngine::askDetectiveName()
 {
     while (true)
     {
         if (ConsoleUtils::isInputClosed()) { return "Detective"; }
 
-        std::string raw = ConsoleUtils::readLine("  Enter your detective name: ");
+        string raw = ConsoleUtils::readLine("  Enter your detective name: ");
 
         if (ConsoleUtils::isInputClosed()) { return "Detective"; }
 
         // Reject blank or whitespace-only input before any other check
-        std::string trimmed = StringUtils::trim(raw);
+        string trimmed = StringUtils::trim(raw);
         if (trimmed.empty())
         {
-            std::cout << "  Name cannot be empty. Please try again.\n";
+            cout << "  Name cannot be empty. Please try again.\n";
             continue;
         }
 
@@ -3843,17 +3802,17 @@ std::string GameEngine::askDetectiveName()
 
         if (hasPipe)
         {
-            std::cout << "  Name must not contain '|'. Please try again.\n";
+            cout << "  Name must not contain '|'. Please try again.\n";
             continue;
         }
         if (hasControl)
         {
-            std::cout << "  Name must not contain control characters. Please try again.\n";
+            cout << "  Name must not contain control characters. Please try again.\n";
             continue;
         }
         if (hasTooLong)
         {
-            std::cout << "  Name must be at most " << MAX_DETECTIVE_NAME_LEN
+            cout << "  Name must be at most " << MAX_DETECTIVE_NAME_LEN
                       << " characters. Please try again.\n";
             continue;
         }
@@ -3867,9 +3826,9 @@ std::string GameEngine::askDetectiveName()
 
         if (hasSpaces)
         {
-            std::cout << "  Your name contains spaces. Replace with underscore or dot?\n";
-            std::cout << "    [1] Underscore (_)\n";
-            std::cout << "    [2] Dot (.)\n";
+            cout << "  Your name contains spaces. Replace with underscore or dot?\n";
+            cout << "    [1] Underscore (_)\n";
+            cout << "    [2] Dot (.)\n";
             int sepChoice = ConsoleUtils::readIntInRange("  Choice: ", 1, 2);
             if (ConsoleUtils::isInputClosed()) { return "Detective"; }
 
@@ -3886,15 +3845,15 @@ std::string GameEngine::askDetectiveName()
 // If the file is missing it prints a brief inline message instead of throwing.
 void GameEngine::showAbout()
 {
-    std::cout << "\n";
+    cout << "\n";
     try
     {
-        std::string text = DataLoader::loadAboutText(DataLoader::FILE_ABOUT);
-        std::cout << text << "\n";
+        string text = DataLoader::loadAboutText(DataLoader::FILE_ABOUT);
+        cout << text << "\n";
     }
     catch (const FileNotFoundException&)
     {
-        std::cout << "  About file not found.\n\n";
+        cout << "  About file not found.\n\n";
     }
 }
 
@@ -3902,24 +3861,24 @@ void GameEngine::showAbout()
 // File exceptions are caught and reported so the player can continue playing.
 void GameEngine::showLeaderboard()
 {
-    std::cout << "\n";
+    cout << "\n";
     if (scoreBoard == nullptr)
     {
-        std::cout << "  Leaderboard not available.\n\n";
+        cout << "  Leaderboard not available.\n\n";
         return;
     }
 
     try
     {
-        scoreBoard->displayAll(std::cout);
+        scoreBoard->displayAll(cout);
     }
     catch (const FileNotFoundException& ex)
     {
-        std::cout << "  [NOTE] " << ex.getMessage() << " -- no scores recorded yet.\n\n";
+        cout << "  [NOTE] " << ex.getMessage() << " -- no scores recorded yet.\n\n";
     }
     catch (const FileCorruptException& ex)
     {
-        std::cout << "  [WARNING] Scoreboard file is corrupt: " << ex.getMessage() << "\n\n";
+        cout << "  [WARNING] Scoreboard file is corrupt: " << ex.getMessage() << "\n\n";
     }
 }
 
@@ -3928,29 +3887,29 @@ void GameEngine::showLeaderboard()
 // constants on each class so there is never a discrepancy between code and display.
 void GameEngine::showRules()
 {
-    std::cout << "\n";
-    std::cout << "+============================================================+\n";
-    std::cout << "|                      GAME RULES                            |\n";
-    std::cout << "+============================================================+\n";
-    std::cout << "\n";
-    std::cout << "  Max turns allowed  : " << rules.maxTurns << "\n";
-    std::cout << "  Starting credibility: " << rules.startingCredibility << "\n";
-    std::cout << "  Wrong turn penalty : " << (rules.wrongTurnPenalty * -1) << " credibility points\n";
-    std::cout << "  Wrong word penalty : " << (rules.wrongWordPenalty  * -1) << " credibility points\n";
-    std::cout << "  Win condition      : " << rules.winCondition  << "\n";
-    std::cout << "  Lose condition     : " << rules.loseCondition << "\n";
-    std::cout << "\n";
-    std::cout << "  Interview credibility thresholds:\n";
-    std::cout << "    Victim (Mr. Leonardo)  : " << Victim::MIN_CREDIBILITY_INTERVIEW  << "\n";
-    std::cout << "    Partner (Ms./Mr.)      : " << Partner::MIN_CREDIBILITY_INTERVIEW << "\n";
-    std::cout << "    Personal Assistant     : " << PA::MIN_CREDIBILITY_INTERVIEW      << "\n";
-    std::cout << "    Child (Ms. Celine)     : " << Child::MIN_CREDIBILITY_INTERVIEW   << "\n";
-    std::cout << "    House Help (Cook/Guard/Servant): no minimum\n";
-    std::cout << "\n";
+    cout << "\n";
+    cout << "+============================================================+\n";
+    cout << "|                      GAME RULES                            |\n";
+    cout << "+============================================================+\n";
+    cout << "\n";
+    cout << "  Max turns allowed  : " << rules.maxTurns << "\n";
+    cout << "  Starting credibility: " << rules.startingCredibility << "\n";
+    cout << "  Wrong turn penalty : " << (rules.wrongTurnPenalty * -1) << " credibility points\n";
+    cout << "  Wrong word penalty : " << (rules.wrongWordPenalty  * -1) << " credibility points\n";
+    cout << "  Win condition      : " << rules.winCondition  << "\n";
+    cout << "  Lose condition     : " << rules.loseCondition << "\n";
+    cout << "\n";
+    cout << "  Interview credibility thresholds:\n";
+    cout << "    Victim (Mr. Leonardo)  : " << Victim::MIN_CREDIBILITY_INTERVIEW  << "\n";
+    cout << "    Partner (Ms./Mr.)      : " << Partner::MIN_CREDIBILITY_INTERVIEW << "\n";
+    cout << "    Personal Assistant     : " << PA::MIN_CREDIBILITY_INTERVIEW      << "\n";
+    cout << "    Child (Ms. Celine)     : " << Child::MIN_CREDIBILITY_INTERVIEW   << "\n";
+    cout << "    House Help (Cook/Guard/Servant): no minimum\n";
+    cout << "\n";
     ConsoleUtils::readLine("  Press Enter to continue...");
 }
 
-// runInGameLoop() is the active-investigation loop for Commit 9.
+// runInGameLoop() is the active-investigation loop for the active investigation.
 // Options available:
 //   [1] Visit a Location
 //   [2] Interview a Person
@@ -3962,28 +3921,28 @@ void GameEngine::runInGameLoop()
     {
         int turnNumber = detective.getTurnsUsed() + 1;
 
-        std::cout << "\n";
-        std::cout << "--- TURN " << turnNumber << " ---\n";
-        std::cout << "------------------------------------------------------------\n";
-        std::cout << "  Credibility: " << detective.getCredibility()
+        cout << "\n";
+        cout << "--- TURN " << turnNumber << " ---\n";
+        cout << "------------------------------------------------------------\n";
+        cout << "  Credibility: " << detective.getCredibility()
                   << "  |  Turns used: " << detective.getTurnsUsed() << "\n";
-        std::cout << "------------------------------------------------------------\n";
+        cout << "------------------------------------------------------------\n";
 
         // Show the detective's collected clue racks
-        detective.displayRacks(std::cout);
+        detective.displayRacks(cout);
 
         // Show the crossword board
-        std::cout << "\n  Scrabble Board:\n";
-        scrabble.display(std::cout);
+        cout << "\n  Scrabble Board:\n";
+        scrabble.display(cout);
 
-        // Show available options in Commit 10
-        std::cout << "\n  What would you like to do?\n";
-        std::cout << "    [1] Visit a Location\n";
-        std::cout << "    [2] Interview a Person\n";
-        std::cout << "    [3] View Scrabble Board\n";
-        std::cout << "    [4] Form a Word\n";
-        std::cout << "    [5] Accuse a Suspect\n";
-        std::cout << "    [6] Quit to main menu\n";
+        // Show available investigation actions
+        cout << "\n  What would you like to do?\n";
+        cout << "    [1] Visit a Location\n";
+        cout << "    [2] Interview a Person\n";
+        cout << "    [3] View Scrabble Board\n";
+        cout << "    [4] Form a Word\n";
+        cout << "    [5] Accuse a Suspect\n";
+        cout << "    [6] Quit to main menu\n";
 
         int choice = 0;
         try
@@ -3992,7 +3951,7 @@ void GameEngine::runInGameLoop()
         }
         catch (const InvalidInputException& ex)
         {
-            std::cout << "  " << ex.getMessage() << "\n";
+            cout << "  " << ex.getMessage() << "\n";
             continue;
         }
 
@@ -4010,8 +3969,8 @@ void GameEngine::runInGameLoop()
 
             case 3:
                 // Re-display the board on explicit player request (free - no turn)
-                std::cout << "\n  Current Scrabble Board:\n";
-                scrabble.display(std::cout);
+                cout << "\n  Current Scrabble Board:\n";
+                scrabble.display(cout);
                 break;
 
             case 4:
@@ -4033,7 +3992,7 @@ void GameEngine::runInGameLoop()
             }
 
             default:
-                std::cout << "  That option is not available. Use [1] to [6].\n";
+                cout << "  That option is not available. Use [1] to [6].\n";
                 break;
         }
     }
@@ -4043,13 +4002,13 @@ void GameEngine::runInGameLoop()
 // then hand control to the in-game loop.
 void GameEngine::handleNewGame()
 {
-    std::cout << "\n";
-    std::cout << "+============================================================+\n";
-    std::cout << "|                      NEW GAME                              |\n";
-    std::cout << "+============================================================+\n";
+    cout << "\n";
+    cout << "+============================================================+\n";
+    cout << "|                      NEW GAME                              |\n";
+    cout << "+============================================================+\n";
 
     // Collect and validate the detective's name
-    std::string detName = askDetectiveName();
+    string detName = askDetectiveName();
 
     if (ConsoleUtils::isInputClosed()) { return; }
 
@@ -4063,15 +4022,15 @@ void GameEngine::handleNewGame()
 // showMainMenu() prints the five menu options.
 void GameEngine::showMainMenu()
 {
-    std::cout << "\n";
-    std::cout << "+============================================================+\n";
-    std::cout << "|                      MAIN MENU                             |\n";
-    std::cout << "+============================================================+\n";
-    std::cout << "    [1] New Game\n";
-    std::cout << "    [2] View Leaderboard\n";
-    std::cout << "    [3] About\n";
-    std::cout << "    [4] Rules\n";
-    std::cout << "    [5] Exit\n";
+    cout << "\n";
+    cout << "+============================================================+\n";
+    cout << "|                      MAIN MENU                             |\n";
+    cout << "+============================================================+\n";
+    cout << "    [1] New Game\n";
+    cout << "    [2] View Leaderboard\n";
+    cout << "    [3] About\n";
+    cout << "    [4] Rules\n";
+    cout << "    [5] Exit\n";
 }
 
 // run() is the top-level program loop.  It shows the title + scenario text
@@ -4079,15 +4038,15 @@ void GameEngine::showMainMenu()
 void GameEngine::run()
 {
     // Title and scenario banner shown once per program run
-    std::cout << "\n";
-    std::cout << "+============================================================+\n";
-    std::cout << "|              THE LOCKER HEIST                              |\n";
-    std::cout << "+============================================================+\n";
-    std::cout << "\n";
-    std::cout << "  A priceless artefact has been stolen from the mansion of\n";
-    std::cout << "  Mr. Leonardo. Seven suspects live under the same roof.\n";
-    std::cout << "  Only one of them is the culprit -- and you must find out who.\n";
-    std::cout << "\n";
+    cout << "\n";
+    cout << "+============================================================+\n";
+    cout << "|              THE LOCKER HEIST                              |\n";
+    cout << "+============================================================+\n";
+    cout << "\n";
+    cout << "  A priceless artefact has been stolen from the mansion of\n";
+    cout << "  Mr. Leonardo. Seven suspects live under the same roof.\n";
+    cout << "  Only one of them is the culprit -- and you must find out who.\n";
+    cout << "\n";
 
     state = GameState::Menu;
 
@@ -4128,87 +4087,37 @@ void GameEngine::run()
 
                 case MenuChoice::Exit:
                     state = GameState::Exit;
-                    std::cout << "\n  Thank you for playing The Locker Heist. Goodbye!\n\n";
+                    cout << "\n  Thank you for playing The Locker Heist. Goodbye!\n\n";
                     break;
             }
         }
         catch (const FileNotFoundException&)
         {
-            // Propagate fatal missing data file errors to main() per Decisions R10 & R12
+            // Propagate fatal missing data file errors to main() 
             throw;
         }
         catch (const FileCorruptException&)
         {
-            // Propagate fatal corrupt data file errors to main() per Decisions R10 & R12
+            // Propagate fatal corrupt data file errors to main() 
             throw;
         }
         catch (const InvalidInputException&)
         {
-            // Propagate fatal corrupt character role errors to main() per Decisions R10 & R12
+            // Propagate fatal corrupt character role errors to main() 
             throw;
         }
         catch (const GameException& ex)
         {
             // Non-fatal recoverable exceptions are handled gracefully at menu level
-            std::cout << "\n  [Error] " << ex.getCategory() << ": " << ex.getMessage() << "\n";
+            cout << "\n  [Error] " << ex.getCategory() << ": " << ex.getMessage() << "\n";
             state = GameState::Menu;
         }
     }
 }
 
-// ------------------------------------------------------------------
-// Read-only getter implementations
-// ------------------------------------------------------------------
-
-int GameEngine::getCulpritColumn() const
-{
-    return culpritColumn;
-}
-
-// getCharacter() returns a const pointer to the character at 0-based index i.
-// Throws InvalidPositionException if i is outside [0, CAST_SIZE).
-const Character* GameEngine::getCharacter(int i) const
-{
-    if (i < 0 || i >= CAST_SIZE)
-    {
-        throw InvalidPositionException(i + 1, CAST_SIZE);
-    }
-    return cast[i];
-}
-
-const Scrabble& GameEngine::getScrabble() const
-{
-    return scrabble;
-}
-
-const Cottage& GameEngine::getCottage() const
-{
-    return cottage;
-}
-
-const Detective& GameEngine::getDetective() const
-{
-    return detective;
-}
-
-const RulesConfig& GameEngine::getRules() const
-{
-    return rules;
-}
-
-Detective& GameEngine::getDetective()
-{
-    return detective;
-}
-
-const TileRack& GameEngine::getCombinedClue() const
-{
-    return combinedClue;
-}
-
 
 // ============================================================
-// EXPLORATION & GAMEPLAY METHODS (Commit 9, Modules 13 & 14)
+// EXPLORATION & GAMEPLAY METHODS
 // ============================================================
 
 // doVisit() searches a room in the cottage (1 to 7).
@@ -4321,12 +4230,12 @@ void GameEngine::finishGame(bool won)
 {
     state = won ? GameState::Won : GameState::Lost;
 
-    std::string outcome = won ? "WIN!" : "LOSE!";
-    std::string resultLine = detective.getName() + " " + outcome;
+    string outcome = won ? "WIN!" : "LOSE!";
+    string resultLine = detective.getName() + " " + outcome;
 
     // Identify the culprit's role and character name
-    std::string culpritRole = profiles[culpritColumn].culpritRole;
-    std::string culpritName = "";
+    string culpritRole = profiles[culpritColumn].culpritRole;
+    string culpritName = "";
     for (int i = 0; i < CAST_SIZE; ++i)
     {
         if (cast[i] != nullptr && cast[i]->getIsCulprit())
@@ -4336,16 +4245,16 @@ void GameEngine::finishGame(bool won)
         }
     }
 
-    std::cout << "\n";
-    std::cout << "+============================================================+\n";
-    std::cout << "|  " << resultLine;
+    cout << "\n";
+    cout << "+============================================================+\n";
+    cout << "|  " << resultLine;
     int pad = 58 - static_cast<int>(resultLine.size());
     if (pad < 0) pad = 0;
-    for (int i = 0; i < pad; ++i) { std::cout << " "; }
-    std::cout << "|\n";
-    std::cout << "+============================================================+\n";
-    std::cout << "\n";
-    std::cout << "  Final credibility: " << detective.getCredibility()
+    for (int i = 0; i < pad; ++i) { cout << " "; }
+    cout << "|\n";
+    cout << "+============================================================+\n";
+    cout << "\n";
+    cout << "  Final credibility: " << detective.getCredibility()
               << " || Turns used: " << detective.getTurnsUsed()
               << " || Culprit: " << culpritRole << " " << culpritName << "\n\n";
 
@@ -4367,11 +4276,11 @@ void GameEngine::finishGame(bool won)
         }
         catch (const GameException& ex)
         {
-            std::cout << "  [Warning] Could not record score: " << ex.getMessage() << "\n\n";
+            cout << "  [Warning] Could not record score: " << ex.getMessage() << "\n\n";
         }
         catch (...)
         {
-            std::cout << "  [Warning] Could not record score.\n\n";
+            cout << "  [Warning] Could not record score.\n\n";
         }
     }
 
@@ -4397,12 +4306,12 @@ void GameEngine::handleVisitLocation()
 {
     while (state == GameState::Playing && !ConsoleUtils::isInputClosed())
     {
-        std::cout << "\n";
-        std::cout << "+============================================================+\n";
-        std::cout << "|                   COTTAGE LOCATIONS                        |\n";
-        std::cout << "+============================================================+\n";
-        cottage.displayLocations(std::cout);
-        std::cout << "  [0] Back to game menu\n";
+        cout << "\n";
+        cout << "+============================================================+\n";
+        cout << "|                   COTTAGE LOCATIONS                        |\n";
+        cout << "+============================================================+\n";
+        cottage.displayLocations(cout);
+        cout << "  [0] Back to game menu\n";
 
         int locChoice = ConsoleUtils::readIntInRange("\n  Select a location to visit (0 to 7): ", 0, 7);
 
@@ -4411,7 +4320,7 @@ void GameEngine::handleVisitLocation()
             return; // Return to game menu without consuming turn
         }
 
-        std::string placeName = cottage.getLocationName(locChoice);
+        string placeName = cottage.getLocationName(locChoice);
         bool alreadySearched = cottage.isLocationSearched(locChoice);
 
         bool confirm = false;
@@ -4438,11 +4347,11 @@ void GameEngine::handleVisitLocation()
         // Execute visit action
         Clue clue = doVisit(locChoice);
 
-        std::cout << "\n  Letter " << clue.clueLetter << " collected at position "
+        cout << "\n  Letter " << clue.clueLetter << " collected at position "
                   << clue.cluePosition << " of Word 1.\n";
         if (!alreadySearched)
         {
-            std::cout << "  Letter has been placed.\n";
+            cout << "  Letter has been placed.\n";
         }
 
         // Return to game menu and check end conditions
@@ -4458,18 +4367,18 @@ void GameEngine::handleInterviewPerson()
 {
     while (state == GameState::Playing && !ConsoleUtils::isInputClosed())
     {
-        std::cout << "\n";
-        std::cout << "+============================================================+\n";
-        std::cout << "|                 PEOPLE OF THE HOUSEHOLD                    |\n";
-        std::cout << "+============================================================+\n";
+        cout << "\n";
+        cout << "+============================================================+\n";
+        cout << "|                 PEOPLE OF THE HOUSEHOLD                    |\n";
+        cout << "+============================================================+\n";
         for (int i = 0; i < CAST_SIZE; ++i)
         {
-            std::string nameFormatted = StringUtils::formatPersonName(cast[i]->getName());
-            std::string status = interviewed[i] ? "Interviewed" : "NOT Interviewed";
-            std::cout << "  [" << (i + 1) << "] " << nameFormatted
+            string nameFormatted = StringUtils::formatPersonName(cast[i]->getName());
+            string status = interviewed[i] ? "Interviewed" : "NOT Interviewed";
+            cout << "  [" << (i + 1) << "] " << nameFormatted
                       << " (" << cast[i]->getRole() << ") - " << status << "\n";
         }
-        std::cout << "  [0] Back to game menu\n";
+        cout << "  [0] Back to game menu\n";
 
         int personChoice = ConsoleUtils::readIntInRange("\n  Select a person to interview (0 to 8): ", 0, 8);
 
@@ -4479,7 +4388,7 @@ void GameEngine::handleInterviewPerson()
         }
 
         int idx = personChoice - 1;
-        std::string personName = StringUtils::formatPersonName(cast[idx]->getName());
+        string personName = StringUtils::formatPersonName(cast[idx]->getName());
         bool alreadyInterviewed = interviewed[idx];
 
         bool confirm = false;
@@ -4508,16 +4417,16 @@ void GameEngine::handleInterviewPerson()
         {
             Clue clue = doInterview(personChoice);
 
-            std::cout << "\n  Letter " << clue.clueLetter << " collected at position "
+            cout << "\n  Letter " << clue.clueLetter << " collected at position "
                       << clue.cluePosition << " of Word 2.\n";
             if (!alreadyInterviewed)
             {
-                std::cout << "  Letter has been placed.\n";
+                cout << "  Letter has been placed.\n";
             }
         }
         catch (const InterviewRestrictedException& ex)
         {
-            std::cout << "\n  [Interview Refused] " << ex.getMessage() << "\n";
+            cout << "\n  [Interview Refused] " << ex.getMessage() << "\n";
         }
 
         // Return to game menu and check end conditions
@@ -4528,7 +4437,7 @@ void GameEngine::handleInterviewPerson()
 
 
 // ============================================================
-// SOLVING & ACCUSATION METHODS (Commit 10, Module 14)
+// SOLVING & ACCUSATION METHODS
 // ============================================================
 
 // getSuspect() returns a pointer to the suspect with 1-based index (1 to 7)
@@ -4568,7 +4477,7 @@ Character* GameEngine::getSuspect(int suspectNumber) const
 //   If both rows are now solved:
 //     Merges clue racks into combinedClue via operator+
 //     Calls printBothWordsSolvedMessage() to display the reveal.
-void GameEngine::doFormWord(WordRow row, const std::string& typedWord)
+void GameEngine::doFormWord(WordRow row, const string& typedWord)
 {
     if (detective.isRowSolved(row))
     {
@@ -4577,7 +4486,7 @@ void GameEngine::doFormWord(WordRow row, const std::string& typedWord)
 
     if (!scrabble.isRowComplete(row))
     {
-        std::string rowName = (row == WordRow::Word1) ? "Word 1" : "Word 2";
+        string rowName = (row == WordRow::Word1) ? "Word 1" : "Word 2";
         throw WordIncompleteException(rowName);
     }
 
@@ -4635,11 +4544,11 @@ bool GameEngine::doAccuse(int suspectNumber)
 //   Combined clue: <Text>
 void GameEngine::printBothWordsSolvedMessage()
 {
-    std::string w1 = detective.getSolvedWord(WordRow::Word1);
-    std::string w2 = detective.getSolvedWord(WordRow::Word2);
+    string w1 = detective.getSolvedWord(WordRow::Word1);
+    string w2 = detective.getSolvedWord(WordRow::Word2);
 
-    std::string culpritNat = "";
-    std::string culpritRole = "";
+    string culpritNat = "";
+    string culpritRole = "";
 
     for (int i = 0; i < CAST_SIZE; ++i)
     {
@@ -4651,10 +4560,10 @@ void GameEngine::printBothWordsSolvedMessage()
         }
     }
 
-    std::cout << "\n";
-    std::cout << "  Both words solved: " << w1 << " + " << w2 << " = "
+    cout << "\n";
+    cout << "  Both words solved: " << w1 << " + " << w2 << " = "
               << culpritNat << " -> " << culpritRole << " is Culprit!\n";
-    std::cout << "  Combined clue: " << combinedClue.getClueText() << "\n\n";
+    cout << "  Combined clue: " << combinedClue.getClueText() << "\n\n";
 }
 
 // handleFormWord() displays the interactive word-solving interface.
@@ -4667,21 +4576,21 @@ void GameEngine::handleFormWord()
 {
     while (state == GameState::Playing && !ConsoleUtils::isInputClosed())
     {
-        std::cout << "\n";
-        std::cout << "+============================================================+\n";
-        std::cout << "|                       FORM A WORD                          |\n";
-        std::cout << "+============================================================+\n";
-        std::cout << "  Current Scrabble Board:\n";
-        scrabble.display(std::cout);
-        std::cout << "\n";
-        std::cout << "  Word 1 Status: "
+        cout << "\n";
+        cout << "+============================================================+\n";
+        cout << "|                       FORM A WORD                          |\n";
+        cout << "+============================================================+\n";
+        cout << "  Current Scrabble Board:\n";
+        scrabble.display(cout);
+        cout << "\n";
+        cout << "  Word 1 Status: "
                   << (detective.isRowSolved(WordRow::Word1) ? ("SOLVED (" + detective.getSolvedWord(WordRow::Word1) + ")") : "Unsolved") << "\n";
-        std::cout << "  Word 2 Status: "
+        cout << "  Word 2 Status: "
                   << (detective.isRowSolved(WordRow::Word2) ? ("SOLVED (" + detective.getSolvedWord(WordRow::Word2) + ")") : "Unsolved") << "\n";
-        std::cout << "\n";
-        std::cout << "  [1] Form Word 1 (Location word - 7 letters)\n";
-        std::cout << "  [2] Form Word 2 (Characters word - 8 letters)\n";
-        std::cout << "  [0] Back to game menu\n";
+        cout << "\n";
+        cout << "  [1] Form Word 1 (Location word - 7 letters)\n";
+        cout << "  [2] Form Word 2 (Characters word - 8 letters)\n";
+        cout << "  [0] Back to game menu\n";
 
         int rowChoice = ConsoleUtils::readIntInRange("\n  Select a word row to form (0, 1, 2): ", 0, 2);
         if (ConsoleUtils::isInputClosed() || rowChoice == 0)
@@ -4690,48 +4599,48 @@ void GameEngine::handleFormWord()
         }
 
         WordRow row = (rowChoice == 1) ? WordRow::Word1 : WordRow::Word2;
-        std::string rowLabel = (rowChoice == 1) ? "Word 1" : "Word 2";
+        string rowLabel = (rowChoice == 1) ? "Word 1" : "Word 2";
 
         if (detective.isRowSolved(row))
         {
-            std::cout << "\n  [" << rowLabel << " is already solved!] You have already solved this word as \""
+            cout << "\n  [" << rowLabel << " is already solved!] You have already solved this word as \""
                       << detective.getSolvedWord(row) << "\".\n";
             return;
         }
 
         if (!scrabble.isRowComplete(row))
         {
-            std::cout << "\n  [Word Incomplete] " << rowLabel << " is not complete yet! Collect all letters first.\n";
+            cout << "\n  [Word Incomplete] " << rowLabel << " is not complete yet! Collect all letters first.\n";
             return;
         }
 
-        std::string typedWord = ConsoleUtils::readLine("  Enter your word guess for " + rowLabel + ": ");
+        string typedWord = ConsoleUtils::readLine("  Enter your word guess for " + rowLabel + ": ");
         if (ConsoleUtils::isInputClosed())
         {
             return;
         }
 
-        std::string trimmed = StringUtils::trim(typedWord);
+        string trimmed = StringUtils::trim(typedWord);
         if (trimmed.empty())
         {
-            std::cout << "  Input cannot be empty.\n";
+            cout << "  Input cannot be empty.\n";
             return;
         }
 
         try
         {
             doFormWord(row, trimmed);
-            std::cout << "\n  CORRECT! " << rowLabel << " has been solved as \""
+            cout << "\n  CORRECT! " << rowLabel << " has been solved as \""
                       << detective.getSolvedWord(row) << "\"!\n";
         }
         catch (const InvalidWordException& ex)
         {
-            std::cout << "\n  INCORRECT! " << ex.getMessage() << " (" << rules.wrongWordPenalty
+            cout << "\n  INCORRECT! " << ex.getMessage() << " (" << rules.wrongWordPenalty
                       << " credibility, 1 turn)\n";
         }
         catch (const GameException& ex)
         {
-            std::cout << "\n  [Error] " << ex.getMessage() << "\n";
+            cout << "\n  [Error] " << ex.getMessage() << "\n";
         }
 
         evaluateEndConditions();
@@ -4747,21 +4656,21 @@ void GameEngine::handleAccuse()
 {
     while (state == GameState::Playing && !ConsoleUtils::isInputClosed())
     {
-        std::cout << "\n";
-        std::cout << "+============================================================+\n";
-        std::cout << "|                     ACCUSE A SUSPECT                       |\n";
-        std::cout << "+============================================================+\n";
+        cout << "\n";
+        cout << "+============================================================+\n";
+        cout << "|                     ACCUSE A SUSPECT                       |\n";
+        cout << "+============================================================+\n";
         int sNum = 1;
         for (int i = 0; i < CAST_SIZE; ++i)
         {
             if (cast[i] != nullptr && cast[i]->isSuspect())
             {
-                std::cout << "  [" << sNum << "] " << StringUtils::formatPersonName(cast[i]->getName())
+                cout << "  [" << sNum << "] " << StringUtils::formatPersonName(cast[i]->getName())
                           << " (" << cast[i]->getRole() << ") - " << cast[i]->getNationality() << "\n";
                 ++sNum;
             }
         }
-        std::cout << "  [0] Back to game menu\n";
+        cout << "  [0] Back to game menu\n";
 
         int choice = ConsoleUtils::readIntInRange("\n  Select suspect to accuse (0 to 7): ", 0, DataLoader::ROLE_COUNT);
         if (ConsoleUtils::isInputClosed() || choice == 0)
@@ -4770,7 +4679,7 @@ void GameEngine::handleAccuse()
         }
 
         Character* chosen = getSuspect(choice);
-        std::string personName = StringUtils::formatPersonName(chosen->getName());
+        string personName = StringUtils::formatPersonName(chosen->getName());
         bool confirm = ConsoleUtils::readYesNo("  Are you sure you want to accuse " + personName + "?");
         if (ConsoleUtils::isInputClosed())
         {
@@ -4784,11 +4693,11 @@ void GameEngine::handleAccuse()
         bool won = doAccuse(choice);
         if (won)
         {
-            std::cout << "\n  CORRECT! " << personName << " is indeed the culprit!\n";
+            cout << "\n  CORRECT! " << personName << " is indeed the culprit!\n";
         }
         else
         {
-            std::cout << "\n  WRONG! " << personName << " is innocent! (" << rules.wrongTurnPenalty
+            cout << "\n  WRONG! " << personName << " is innocent! (" << rules.wrongTurnPenalty
                       << " credibility, 1 turn)\n";
         }
 

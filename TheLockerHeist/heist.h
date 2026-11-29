@@ -2,26 +2,25 @@
 
 // ============================================================
 // heist.h  --  THE LOCKER HEIST
-// All declarations: enums, structs, exceptions, utilities,
-// character hierarchy, board models, and class templates live
-// here and nowhere else. Only heist.cpp and main.cpp include
-// this file. Having a single header keeps the entire architecture
-// visible in one place and prevents circular dependency issues.
+// All class and struct declarations live here. Only heist.cpp
+// and main.cpp include this file.
 // ============================================================
 
-// The header includes only what declarations themselves need.
-// Implementation-only headers (<fstream>, <cstdlib>, <ctime>)
-// reside in .cpp files that actually use them to minimize rebuild times.
-#include <iostream>   // std::ostream used in operator<< declarations and display()
-#include <string>     // std::string for textual data and messages
+#include <iostream>   // ostream / istream used in operator<< and display()
+#include <string>     // string used for names, messages, and file data
 
+// Bring the entire std namespace in so code can write string instead
+// of string throughout. This is acceptable for a student project
+// where the manual permits convenient notation.
+using namespace std;
 
-// Forward declaration for GameEngine (friend class across domain types)
+// Forward declaration so Character and board classes can declare
+// GameEngine as a friend without a circular include.
 class GameEngine;
 
 
 // ============================================================
-// SECTION 1 -- ENUMS (Commit 1)
+// SECTION 1 -- ENUMS
 // Scoped enums prevent accidental conversion to int and avoid
 // global namespace pollution.
 // ============================================================
@@ -58,7 +57,7 @@ enum class MenuChoice
 
 
 // ============================================================
-// SECTION 2 -- FOUNDATION STRUCTS (Commit 1)
+// SECTION 2 -- BASIC STRUCTURES
 // Plain-old-data structures with in-class initializers ensure
 // deterministic default state upon construction.
 // ============================================================
@@ -69,20 +68,20 @@ struct Tile
     char tileLetter = ' ';   // letter stored on this tile (' ' = empty)
     bool filled     = false; // whether a valid letter has been placed
 
-    // Equality operators (Module 11) - compare tileLetter only per project manual
+    // Equality operators - compare tileLetter only per project manual
     bool operator==(const Tile& other) const;
     bool operator!=(const Tile& other) const;
 
-    // Stream friend operators (Module 11)
+    // Stream friend operators
     // Friend access allows canonical stream syntax while accessing internal tile state
-    friend std::ostream& operator<<(std::ostream& out, const Tile& tile);
-    friend std::istream& operator>>(std::istream& in, Tile& tile);
+    friend ostream& operator<<(ostream& out, const Tile& tile);
+    friend istream& operator>>(istream& in, Tile& tile);
 };
 
 // Stream insertion operator for Tile
-std::ostream& operator<<(std::ostream& out, const Tile& tile);
+ostream& operator<<(ostream& out, const Tile& tile);
 // Stream extraction operator for Tile
-std::istream& operator>>(std::istream& in, Tile& tile);
+istream& operator>>(istream& in, Tile& tile);
 
 // Clue represents a single letter hint obtained via search or interview.
 struct Clue
@@ -91,7 +90,7 @@ struct Clue
     int     cluePosition = 0;              // 1-based target word position
     WordRow clueRow      = WordRow::Word1; // target row for this clue
 
-    // Equality operators (Module 11) - compares letter, position, and row
+    // Equality operators - compares letter, position, and row
     bool operator==(const Clue& other) const;
     bool operator!=(const Clue& other) const;
 };
@@ -99,26 +98,26 @@ struct Clue
 // Location represents a searchable area in Mr. Leonardo's cottage.
 struct Location
 {
-    std::string locName       = "";              // display name of the room
+    string locName       = "";              // display name of the room
     char        letterClueLoc = ' ';            // clue letter present here
     int         boardPosLoc   = 0;              // 1-based position in Word 1
     WordRow     locRow        = WordRow::Word1; // always Word1 for locations
     bool        locSearchFlag = false;          // true if already searched
 
-    // Stream friend operators (Module 11)
+    // Stream friend operators
     // Friend access permits stream I/O to access and populate all Location fields
-    friend std::ostream& operator<<(std::ostream& out, const Location& loc);
-    friend std::istream& operator>>(std::istream& in, Location& loc);
+    friend ostream& operator<<(ostream& out, const Location& loc);
+    friend istream& operator>>(istream& in, Location& loc);
 };
 
 // Stream insertion operator for Location
-std::ostream& operator<<(std::ostream& out, const Location& loc);
+ostream& operator<<(ostream& out, const Location& loc);
 // Stream extraction operator for Location
-std::istream& operator>>(std::istream& in, Location& loc);
+istream& operator>>(istream& in, Location& loc);
 
 
 // ============================================================
-// SECTION 3 -- RECORD STRUCTS (Commit 2)
+// SECTION 3 -- FILE RECORD STRUCTURES
 // Raw records loaded from flat data files before being converted
 // into runtime domain models.
 // ============================================================
@@ -132,8 +131,8 @@ struct RulesConfig
     int         startingCredibility = 100;
     int         wrongTurnPenalty    = -5;
     int         wrongWordPenalty    = -10;
-    std::string winCondition        = "Accuse_Correct_Culprit";
-    std::string loseCondition       = "Credibility_Zero_Or_Turns_Exhausted";
+    string winCondition        = "Accuse_Correct_Culprit";
+    string loseCondition       = "Credibility_Zero_Or_Turns_Exhausted";
 
     // Returns standard default rule values if rules.txt fails to load.
     static RulesConfig defaultRules();
@@ -142,9 +141,9 @@ struct RulesConfig
 // ClueProfile stores one row from clue.txt.
 struct ClueProfile
 {
-    std::string culpritRole = "";  // suspect role (e.g., "Cook", "Guard")
-    std::string word1       = "";  // 7-letter secret word
-    std::string word2       = "";  // 8-letter secret word
+    string culpritRole = "";  // suspect role (e.g., "Cook", "Guard")
+    string word1       = "";  // 7-letter secret word
+    string word2       = "";  // 8-letter secret word
 };
 
 // LocationRecord stores one row from locations.txt.
@@ -152,7 +151,7 @@ struct ClueProfile
 // Partner 1[3], Partner 2[4], PA[5], Child[6].
 struct LocationRecord
 {
-    std::string placeName = "";
+    string placeName = "";
     int         word1Pos  = 0;  // 1-based index (1-7)
     char        letters[7] = { ' ', ' ', ' ', ' ', ' ', ' ', ' ' };
 };
@@ -161,9 +160,9 @@ struct LocationRecord
 // Letter columns match LocationRecord: Cook[0] through Child[6].
 struct CharacterRecord
 {
-    std::string name        = "";
-    std::string role        = "";
-    std::string nationality = "";
+    string name        = "";
+    string role        = "";
+    string nationality = "";
     int         word2Pos    = 0;  // 1-based index (1-8)
     char        letters[7]  = { ' ', ' ', ' ', ' ', ' ', ' ', ' ' };
     bool        isCulprit   = false;
@@ -171,50 +170,50 @@ struct CharacterRecord
 
 
 // ============================================================
-// SECTION 4 -- EXCEPTION HIERARCHY (Commit 2, Module 7)
-// Custom exception hierarchy built from scratch without std::exception.
+// SECTION 4 -- EXCEPTION HIERARCHY
+// Custom exception hierarchy built from scratch without exception.
 // Caught polymorphically via const GameException& to provide unified
-// error handling across all modules.
+// error handling across the game.
 // ============================================================
 
 // GameException is the root base class for all game-specific exceptions.
 class GameException
 {
 protected:
-    std::string message;
+    string message;
     int         errorCode;
 
 public:
-    GameException(const std::string& msg, int code);
+    GameException(const string& msg, int code);
     virtual ~GameException();
 
-    virtual std::string getMessage() const;
+    virtual string getMessage() const;
     int                 getErrorCode() const;
-    virtual std::string getCategory() const;
+    virtual string getCategory() const;
 };
 
 // Thrown when user input fails syntax or semantic validation.
 class InvalidInputException : public GameException
 {
 public:
-    explicit InvalidInputException(const std::string& msg);
-    std::string getCategory() const override;
+    explicit InvalidInputException(const string& msg);
+    string getCategory() const override;
 };
 
 // Thrown when an expected data file cannot be opened.
 class FileNotFoundException : public GameException
 {
 public:
-    explicit FileNotFoundException(const std::string& fileName);
-    std::string getCategory() const override;
+    explicit FileNotFoundException(const string& fileName);
+    string getCategory() const override;
 };
 
 // Thrown when data file headers, fields, or constraints are corrupt.
 class FileCorruptException : public GameException
 {
 public:
-    FileCorruptException(const std::string& fileName, int lineNumber, const std::string& detail);
-    std::string getCategory() const override;
+    FileCorruptException(const string& fileName, int lineNumber, const string& detail);
+    string getCategory() const override;
 };
 
 // Thrown when a slot or board position is outside valid bounds.
@@ -222,7 +221,7 @@ class InvalidPositionException : public GameException
 {
 public:
     InvalidPositionException(int position, int maxPosition);
-    std::string getCategory() const override;
+    string getCategory() const override;
 };
 
 // Thrown when attempting to place a tile in an already-occupied slot.
@@ -230,7 +229,7 @@ class SlotFilledException : public GameException
 {
 public:
     explicit SlotFilledException(int position);
-    std::string getCategory() const override;
+    string getCategory() const override;
 };
 
 // Thrown when an unexpected character or non-matching letter is encountered.
@@ -238,23 +237,23 @@ class InvalidLetterException : public GameException
 {
 public:
     InvalidLetterException(char letter, int position);
-    std::string getCategory() const override;
+    string getCategory() const override;
 };
 
 // Thrown when submitting an incomplete word rack for validation.
 class WordIncompleteException : public GameException
 {
 public:
-    explicit WordIncompleteException(const std::string& rowName);
-    std::string getCategory() const override;
+    explicit WordIncompleteException(const string& rowName);
+    string getCategory() const override;
 };
 
 // Thrown when an entered word does not match the target secret word.
 class InvalidWordException : public GameException
 {
 public:
-    explicit InvalidWordException(const std::string& word);
-    std::string getCategory() const override;
+    explicit InvalidWordException(const string& word);
+    string getCategory() const override;
 };
 
 // Thrown when inserting into a tile rack that has reached capacity.
@@ -262,7 +261,7 @@ class RackFullException : public GameException
 {
 public:
     explicit RackFullException(int capacity);
-    std::string getCategory() const override;
+    string getCategory() const override;
 };
 
 // Thrown when drawing from or manipulating an empty tile rack.
@@ -270,20 +269,20 @@ class RackEmptyException : public GameException
 {
 public:
     RackEmptyException();
-    std::string getCategory() const override;
+    string getCategory() const override;
 };
 
 // Thrown when detective credibility is too low to interview a suspect.
 class InterviewRestrictedException : public GameException
 {
 public:
-    InterviewRestrictedException(const std::string& personName, int requiredCredibility, int currentCredibility);
-    std::string getCategory() const override;
+    InterviewRestrictedException(const string& personName, int requiredCredibility, int currentCredibility);
+    string getCategory() const override;
 };
 
 
 // ============================================================
-// SECTION 5 -- STRING UTILITIES (Commit 2, Module 6)
+// SECTION 5 -- STRING UTILITIES
 // Pure static utility functions for manual string processing.
 // Written entirely without forbidden STL algorithms, <sstream>, or <cctype>.
 // ============================================================
@@ -292,54 +291,54 @@ class StringUtils
 {
 public:
     // Strips leading and trailing spaces, tabs, carriage returns, and newlines.
-    static std::string trim(const std::string& str);
+    static string trim(const string& str);
 
     // Splits a string by delimiter into parts array, returning total tokens found.
-    static int splitByDelimiter(const std::string& line, char delimiter, std::string parts[], int maxParts);
+    static int splitByDelimiter(const string& line, char delimiter, string parts[], int maxParts);
 
     // Converts lowercase ASCII characters to uppercase.
-    static std::string toUpperCase(const std::string& str);
+    static string toUpperCase(const string& str);
 
     // Verifies whether every character in string is an ASCII alphabet letter.
-    static bool isAllLetters(const std::string& str);
+    static bool isAllLetters(const string& str);
 
     // Verifies whether a character is an ASCII alphabet letter ('A'-'Z' or 'a'-'z').
     static bool isSingleLetter(char c);
 
     // Parses signed integer text; throws InvalidInputException on invalid characters.
-    static int parseInt(const std::string& str);
+    static int parseInt(const string& str);
 
     // Converts an integer to string representation without <sstream>.
-    static std::string intToString(int value);
+    static string intToString(int value);
 
     // Pads a non-negative integer with leading zeros to achieve specified width.
-    static std::string padWithZeros(int value, int width);
+    static string padWithZeros(int value, int width);
 
     // Case-insensitive ASCII string comparison.
-    static bool equalsIgnoreCase(const std::string& a, const std::string& b);
+    static bool equalsIgnoreCase(const string& a, const string& b);
 
     // Replaces all occurrences of oldChar with newChar.
-    static std::string replaceChar(const std::string& str, char oldChar, char newChar);
+    static string replaceChar(const string& str, char oldChar, char newChar);
 
     // Converts underscore characters to space characters.
-    static std::string underscoreToSpace(const std::string& str);
+    static string underscoreToSpace(const string& str);
 
     // Converts space characters to underscore characters.
-    static std::string spaceToUnderscore(const std::string& str);
+    static string spaceToUnderscore(const string& str);
 
     // Formats current system date as "DD-MM-YY" using <ctime> and localtime_s.
-    static std::string currentDateDDMMYY();
+    static string currentDateDDMMYY();
 
     // Inserts a space after "Mr." or "Ms." prefixes for clean UI output.
-    static std::string formatPersonName(const std::string& name);
+    static string formatPersonName(const string& name);
 
     // Converts internal location identifiers to friendly room titles.
-    static std::string formatPlaceName(const std::string& name);
+    static string formatPlaceName(const string& name);
 };
 
 
 // ============================================================
-// SECTION 6 -- DATA LOADER (Commit 2, Module 6)
+// SECTION 6 -- DATA LOADER
 // Loads, validates, and cross-checks all six data files.
 // Throws strict exceptions upon any format or consistency flaw.
 // ============================================================
@@ -363,11 +362,11 @@ public:
     static const int WORD2_LENGTH    = 8;
 
     // Loaders for individual files
-    static RulesConfig loadRules(const std::string& path);
-    static int         loadClueProfiles(const std::string& path, ClueProfile out[], int capacity);
-    static int         loadLocations(const std::string& path, LocationRecord out[], int capacity);
-    static int         loadCharacters(const std::string& path, CharacterRecord out[], int capacity);
-    static std::string loadAboutText(const std::string& path);
+    static RulesConfig loadRules(const string& path);
+    static int         loadClueProfiles(const string& path, ClueProfile out[], int capacity);
+    static int         loadLocations(const string& path, LocationRecord out[], int capacity);
+    static int         loadCharacters(const string& path, CharacterRecord out[], int capacity);
+    static string loadAboutText(const string& path);
 
     // Cross-file consistency validation
     static void validateConsistency(const ClueProfile profiles[],
@@ -375,12 +374,12 @@ public:
                                     const CharacterRecord characters[]);
 
     // Maps role name ("Cook", "Guard", "Partner 1", "Partner_1", etc.) to 0-based column index (0-6)
-    static int roleToColumn(const std::string& role);
+    static int roleToColumn(const string& role);
 };
 
 
 // ============================================================
-// SECTION 6B -- SCOREBOARD (Commit 7, Module 6)
+// SECTION 6B -- SCOREBOARD
 // ScoreBoard manages persistent match records stored in leader/scoreBoard.txt.
 // Formats each game record strictly: Detective|Result|Credibility|Turns_Left|Culprit|Date.
 // GameEngine is ASSOCIATED with ScoreBoard (the engine holds a pointer to it,
@@ -390,35 +389,35 @@ public:
 class ScoreBoard
 {
 private:
-    std::string filePath; // Relative or absolute file path to the scoreboard text file
+    string filePath; // Relative or absolute file path to the scoreboard text file
 
 public:
     // Constructs scoreboard bound to specified file path (defaults to leader/scoreBoard.txt)
-    explicit ScoreBoard(const std::string& path = DataLoader::FILE_SCOREBOARD);
+    explicit ScoreBoard(const string& path = DataLoader::FILE_SCOREBOARD);
 
     // Appends a new match entry; creates file with heading if missing in existing directory.
     // Throws InvalidInputException on invalid detective name, FileNotFoundException if folder
     // is missing, and FileCorruptException if heading is wrong or file is corrupted.
-    void addScore(const std::string& detectiveName,
+    void addScore(const string& detectiveName,
                   bool won,
                   int credibility,
                   int turnsLeft,
-                  const std::string& culpritRole,
-                  const std::string& date);
+                  const string& culpritRole,
+                  const string& date);
 
     // Validates file integrity and renders formatted ASCII table to output stream
-    void displayAll(std::ostream& out = std::cout) const;
+    void displayAll(ostream& out = cout) const;
 
     // Returns total count of valid game score entries recorded in the file
     int getEntryCount() const;
 
     // Accessor returning the target file path
-    std::string getFilePath() const;
+    string getFilePath() const;
 };
 
 
 // ============================================================
-// SECTION 7 -- GENERIC CONTAINER TEMPLATE (Commit 6, Module 8)
+// SECTION 7 -- DYNAMIC ARRAY TEMPLATE
 // DynamicArray<T> provides a type-safe, automatically resizing
 // heap buffer implementing generic programming principles.
 // It eliminates boilerplate manual dynamic memory management (new[] / delete[])
@@ -584,9 +583,9 @@ public:
 
 
 // ============================================================
-// SECTION 7B -- BOARD AND CONTAINER CLASSES (Refactored Module 8)
-// TileRack, Scrabble, and Cottage refactored to use DynamicArray<T>.
-// Raw DMA versions from Modules 4 and 5 are preserved in comments below.
+// SECTION 7B -- BOARD AND CONTAINER CLASSES
+// TileRack, Scrabble, and Cottage use DynamicArray<T>.
+// Manual dynamic memory versions are preserved in comments below for reference.
 // ============================================================
 
 // TileRack manages an inventory of collected clue letter tiles.
@@ -594,7 +593,7 @@ public:
 class TileRack
 {
 private:
-    // RAW DMA VERSION (Modules 4 and 5) - kept for reference, replaced by DynamicArray<T> in Module 8:
+    // RAW DMA VERSION (Manual dynamic memory version - kept for viva reference):
     // Tile* tiles;      // Dynamic array of Tile instances
     // int*  positions;  // Parallel dynamic array of 1-based board positions
     // int   count;      // Current number of tiles in the rack
@@ -608,8 +607,8 @@ private:
 
     friend class GameEngine;
 
-    // Friend stream insertion operator (Module 11)
-    friend std::ostream& operator<<(std::ostream& out, const TileRack& rack);
+    // Friend stream insertion operator
+    friend ostream& operator<<(ostream& out, const TileRack& rack);
 
 public:
     // Constructs a rack with the specified capacity (minimum 1)
@@ -628,8 +627,8 @@ public:
     // sorting tiles by board position with an intermediate separator tile (space, position 0).
     TileRack operator+(const TileRack& other) const;
 
-    // Returns all stored letters in order, separated by space (Module 11 / clue text)
-    std::string getClueText() const;
+    // Returns all stored letters in order, separated by space (clue text)
+    string getClueText() const;
 
     // Adds a clue tile; throws if full, letter invalid, position < 1, or duplicate position
     void addTile(const Clue& clue);
@@ -658,23 +657,23 @@ public:
     bool isPlaced(int position) const;
 
     // Renders rack contents to the output stream
-    void display(std::ostream& out) const;
+    void display(ostream& out) const;
 };
 
 // Stream insertion operator for TileRack
-std::ostream& operator<<(std::ostream& out, const TileRack& rack);
+ostream& operator<<(ostream& out, const TileRack& rack);
 
 // Scrabble board manages the 2-row jagged crossword grid (7 letters for Word 1, 8 for Word 2).
 // Refactored from raw dynamic Tile** jagged array to two DynamicArray<Tile> rows.
 class Scrabble
 {
 private:
-    // RAW DMA VERSION (Modules 4 and 5) - kept for reference, replaced by DynamicArray<T> in Module 8:
+    // RAW DMA VERSION (Manual dynamic memory version - kept for viva reference):
     // Tile** grid;           // Jagged array: grid[0] has 7 tiles, grid[1] has 8 tiles
 
     DynamicArray<Tile> rows[2];        // Two DynamicArray rows: rows[0] length 7, rows[1] length 8
     int                rowLength[2];   // Length of each row (7, 8)
-    std::string        targetWord[2];  // Solution words for Word 1 and Word 2
+    string        targetWord[2];  // Solution words for Word 1 and Word 2
     bool               targetsLoaded;  // Whether target words have been configured
 
     friend class GameEngine;
@@ -684,7 +683,7 @@ public:
     Scrabble();
 
     // Parameterized constructor: loads target solution words
-    Scrabble(const std::string& word1, const std::string& word2);
+    Scrabble(const string& word1, const string& word2);
 
     // Deep copy constructor (delegates to DynamicArray deep copies)
     Scrabble(const Scrabble& other);
@@ -696,7 +695,7 @@ public:
     ~Scrabble();
 
     // Configures target solution words (must be 7 and 8 uppercase letters)
-    void loadTargetWords(const std::string& word1, const std::string& word2);
+    void loadTargetWords(const string& word1, const string& word2);
 
     // Places a clue letter into the grid matching target letter and position
     void placeLetter(const Clue& clue);
@@ -709,32 +708,32 @@ public:
     bool isComplete() const;
     int  getRowLength(WordRow row) const;
     int  getFilledCount(WordRow row) const;
-    std::string getRowString(WordRow row) const;
-    std::string getTargetWord(WordRow row) const;
+    string getRowString(WordRow row) const;
+    string getTargetWord(WordRow row) const;
 
     // Verifies full row matches typed guess case-insensitively
-    void verifyWord(WordRow row, const std::string& typedWord) const;
+    void verifyWord(WordRow row, const string& typedWord) const;
 
     // Renders the current state of both word rows
-    void display(std::ostream& out) const;
+    void display(ostream& out) const;
 
-    // Stream friend operators (Module 11)
+    // Stream friend operators
     // Friend access allows stream operators to interact directly with Scrabble state
-    friend std::ostream& operator<<(std::ostream& out, const Scrabble& scrabble);
-    friend std::istream& operator>>(std::istream& in, Scrabble& scrabble);
+    friend ostream& operator<<(ostream& out, const Scrabble& scrabble);
+    friend istream& operator>>(istream& in, Scrabble& scrabble);
 };
 
 // Stream insertion operator for Scrabble
-std::ostream& operator<<(std::ostream& out, const Scrabble& scrabble);
+ostream& operator<<(ostream& out, const Scrabble& scrabble);
 // Stream extraction operator for Scrabble (reads row, pos, letter and calls placeLetter)
-std::istream& operator>>(std::istream& in, Scrabble& scrabble);
+istream& operator>>(istream& in, Scrabble& scrabble);
 
 // Cottage manages the searchable rooms of Mr. Leonardo's mansion.
 // Refactored from raw Location** pointer array to DynamicArray<Location> (stored by value).
 class Cottage
 {
 private:
-    // RAW DMA VERSION (Modules 4 and 5) - kept for reference, replaced by DynamicArray<T> in Module 8:
+    // RAW DMA VERSION (Manual dynamic memory version - kept for viva reference):
     // Location** locations;     // Dynamic array of pointers to Location instances
     // int        locationCount; // Total number of rooms in the cottage
 
@@ -763,20 +762,20 @@ public:
     bool        isLocationSearched(int number) const;
     Clue        searchLocation(int number);
     Clue        getLocationClue(int number) const;
-    std::string getLocationName(int number) const;
+    string getLocationName(int number) const;
     int         getSearchedCount() const;
     bool        allSearched() const;
 
     // Renders list of locations with search status to output stream
-    void displayLocations(std::ostream& out = std::cout) const;
+    void displayLocations(ostream& out = cout) const;
 };
 
 // Stream insertion operator for Cottage
-std::ostream& operator<<(std::ostream& out, const Cottage& cottage);
+ostream& operator<<(ostream& out, const Cottage& cottage);
 
 
 // ============================================================
-// SECTION 8 -- CHARACTER HIERARCHY (Commit 3, Module 3 & 9)
+// SECTION 8 -- CHARACTER HIERARCHY
 // Abstract Character base class, polymorphic hierarchy, multiple and
 // virtual inheritance for the PA diamond problem, and CharacterFactory.
 // ============================================================
@@ -785,32 +784,32 @@ std::ostream& operator<<(std::ostream& out, const Cottage& cottage);
 class Character
 {
 private:
-    std::string characterName;
-    std::string characterRole;
-    std::string nationality;
+    string characterName;
+    string characterRole;
+    string nationality;
     bool        isCulprit;
 
     static int liveCount; // Tracks currently active objects for memory leak tests
 
-    // GameEngine is declared friend across Character hierarchy (exercised in Commit 8)
+    // GameEngine is declared friend across Character hierarchy 
     friend class GameEngine;
 
     // Friend stream extraction operator needs direct access to private characterName
-    friend std::istream& operator>>(std::istream& in, Character& character);
+    friend istream& operator>>(istream& in, Character& character);
 
 public:
-    Character(const std::string& name, const std::string& role, const std::string& nat);
+    Character(const string& name, const string& role, const string& nat);
     Character(const Character& other);
     Character& operator=(const Character& other);
     virtual ~Character();
 
-    std::string getName() const;
-    std::string getRole() const;
-    std::string getNationality() const;
+    string getName() const;
+    string getRole() const;
+    string getNationality() const;
     bool        getIsCulprit() const;
 
     // Pure virtual method rendering Character abstract
-    virtual void display(std::ostream& out) const = 0;
+    virtual void display(ostream& out) const = 0;
 
     // Virtual hooks with default behaviors
     virtual int  getMinimumCredibility() const;
@@ -821,13 +820,13 @@ public:
     static int getLiveCount();
 
     // Stream friend insertion operator calls virtual display()
-    friend std::ostream& operator<<(std::ostream& out, const Character& character);
+    friend ostream& operator<<(ostream& out, const Character& character);
 };
 
 // Stream insertion operator for Character (polymorphic output via virtual display)
-std::ostream& operator<<(std::ostream& out, const Character& character);
+ostream& operator<<(ostream& out, const Character& character);
 // Stream extraction operator for Character (reads one token into private characterName)
-std::istream& operator>>(std::istream& in, Character& character);
+istream& operator>>(istream& in, Character& character);
 
 // Victim represents Mr. Leonardo, who provides the first Word 2 clue letter.
 class Victim : public Character
@@ -843,14 +842,14 @@ public:
     // always matches the enforced value -- no magic number duplication.
     static const int MIN_CREDIBILITY_INTERVIEW = 80;
 
-    Victim(const std::string& name, const std::string& nat, char letter, int pos);
+    Victim(const string& name, const string& nat, char letter, int pos);
     virtual ~Victim() override;
 
     char    getLetterClue() const;
     int     getBoardPos() const;
     WordRow getClueRow() const;
 
-    void display(std::ostream& out) const override;
+    void display(ostream& out) const override;
     bool hasClue() const override;
     Clue getClue() const override;
     int  getMinimumCredibility() const override;
@@ -863,18 +862,18 @@ class Detective : public Character
 private:
     int          credibility;
     int          turns;
-    std::string* solvedWords; // Dynamic array of 2 strings [Word1, Word2]
+    string* solvedWords; // Dynamic array of 2 strings [Word1, Word2]
 
-    // Composition: Detective directly owns two TileRack instances for clue storage (R15)
+    // Composition: Detective directly owns two TileRack instances for clue storage
     TileRack locationRack;  // Holds Word 1 letter clues (capacity 7)
     TileRack characterRack; // Holds Word 2 letter clues (capacity 8)
 
     friend class GameEngine;
 
 public:
-    static const std::string DEFAULT_NATIONALITY;
+    static const string DEFAULT_NATIONALITY;
 
-    explicit Detective(const std::string& name = "Sherlock", int startingCredibility = 100);
+    explicit Detective(const string& name = "Sherlock", int startingCredibility = 100);
     Detective(const Detective& other);
     Detective& operator=(const Detective& other);
     virtual ~Detective() override;
@@ -883,8 +882,8 @@ public:
     void        reduceCredibility(int amount);
     void        addTurn();
     int         getTurnsUsed() const;
-    void        setSolvedWord(WordRow row, const std::string& word);
-    std::string getSolvedWord(WordRow row) const;
+    void        setSolvedWord(WordRow row, const string& word);
+    string getSolvedWord(WordRow row) const;
     bool        isRowSolved(WordRow row) const;
     bool        areBothSolved() const;
 
@@ -892,9 +891,9 @@ public:
     void            collectClue(const Clue& clue);
     const TileRack& getRack(WordRow row) const;
     TileRack&       getRack(WordRow row);
-    void            displayRacks(std::ostream& out = std::cout) const;
+    void            displayRacks(ostream& out = cout) const;
 
-    void display(std::ostream& out) const override;
+    void display(ostream& out) const override;
 };
 
 // Abstract intermediate class representing anyone under suspicion.
@@ -906,7 +905,7 @@ private:
     WordRow clueRowChar;
 
 public:
-    Suspect(const std::string& name, const std::string& role, const std::string& nat,
+    Suspect(const string& name, const string& role, const string& nat,
             char letter = ' ', int pos = 0);
     virtual ~Suspect() override;
 
@@ -921,71 +920,71 @@ public:
     Clue getClue() const override;
     bool isSuspect() const override;
 
-    void display(std::ostream& out) const override = 0;
+    void display(ostream& out) const override = 0;
 };
 
 // Virtual public inheritance branch of Suspect for business associates
 class BusinessRelations : virtual public Suspect
 {
 public:
-    BusinessRelations(const std::string& name, const std::string& role, const std::string& nat,
+    BusinessRelations(const string& name, const string& role, const string& nat,
                       char letter = ' ', int pos = 0);
     virtual ~BusinessRelations() override;
 
-    void display(std::ostream& out) const override;
+    void display(ostream& out) const override;
 };
 
 // Virtual public inheritance branch of Suspect for family/personal associates
 class CloseRelations : virtual public Suspect
 {
 public:
-    CloseRelations(const std::string& name, const std::string& role, const std::string& nat,
+    CloseRelations(const string& name, const string& role, const string& nat,
                    char letter = ' ', int pos = 0);
     virtual ~CloseRelations() override;
 
-    void display(std::ostream& out) const override;
+    void display(ostream& out) const override;
 };
 
 // Base class for household domestic staff
 class HouseHelp : public Suspect
 {
 public:
-    HouseHelp(const std::string& name, const std::string& role, const std::string& nat,
+    HouseHelp(const string& name, const string& role, const string& nat,
               char letter = ' ', int pos = 0);
     virtual ~HouseHelp() override;
 
     int  getMinimumCredibility() const override;
-    void display(std::ostream& out) const override;
+    void display(ostream& out) const override;
 };
 
 // Concrete Cook character (Mr. Enzo)
 class Cook : public HouseHelp
 {
 public:
-    Cook(const std::string& name, const std::string& nat, char letter, int pos);
+    Cook(const string& name, const string& nat, char letter, int pos);
     virtual ~Cook() override;
 
-    void display(std::ostream& out) const override;
+    void display(ostream& out) const override;
 };
 
 // Concrete Guard character (Mr. Lukas)
 class Guard : public HouseHelp
 {
 public:
-    Guard(const std::string& name, const std::string& nat, char letter, int pos);
+    Guard(const string& name, const string& nat, char letter, int pos);
     virtual ~Guard() override;
 
-    void display(std::ostream& out) const override;
+    void display(ostream& out) const override;
 };
 
 // Concrete Servant character (Mr. Toby)
 class Servant : public HouseHelp
 {
 public:
-    Servant(const std::string& name, const std::string& nat, char letter, int pos);
+    Servant(const string& name, const string& nat, char letter, int pos);
     virtual ~Servant() override;
 
-    void display(std::ostream& out) const override;
+    void display(ostream& out) const override;
 };
 
 // Concrete Partner character (Ms. Ruslana, Mr. Dmitry)
@@ -1000,12 +999,12 @@ public:
     // this much credibility before the conversation is allowed.
     static const int MIN_CREDIBILITY_INTERVIEW = 50;
 
-    Partner(const std::string& name, const std::string& nat, int number, char letter, int pos);
+    Partner(const string& name, const string& nat, int number, char letter, int pos);
     virtual ~Partner() override;
 
     int  getPartnerNumber() const;
     int  getMinimumCredibility() const override;
-    void display(std::ostream& out) const override;
+    void display(ostream& out) const override;
 };
 
 // Concrete PA character (Mr. Jad) resolving diamond inheritance
@@ -1016,11 +1015,11 @@ public:
     // PA has less clout than a Partner, so the threshold is lower.
     static const int MIN_CREDIBILITY_INTERVIEW = 35;
 
-    PA(const std::string& name, const std::string& nat, char letter, int pos);
+    PA(const string& name, const string& nat, char letter, int pos);
     virtual ~PA() override;
 
     int  getMinimumCredibility() const override;
-    void display(std::ostream& out) const override;
+    void display(ostream& out) const override;
 };
 
 // Concrete Child character (Ms. Celine) with age validation
@@ -1037,12 +1036,12 @@ public:
     // sufficient reliability before she will speak.
     static const int MIN_CREDIBILITY_INTERVIEW = 75;
 
-    Child(const std::string& name, const std::string& nat, char letter, int pos, int age = DEFAULT_AGE);
+    Child(const string& name, const string& nat, char letter, int pos, int age = DEFAULT_AGE);
     virtual ~Child() override;
 
     int  getAge() const;
     int  getMinimumCredibility() const override;
-    void display(std::ostream& out) const override;
+    void display(ostream& out) const override;
 };
 
 // Factory producing concrete Character derived instances from data records
@@ -1054,7 +1053,7 @@ public:
 
 
 // ============================================================
-// SECTION 9 -- CONSOLE UTILITIES (Commit 8, Module 2)
+// SECTION 9 -- CONSOLE UTILITIES
 // Pure static helpers that centralise all terminal I/O.
 // Keeping every cin/cout call in one place makes it easy to
 // redirect or mock input during automated E2E testing without
@@ -1066,49 +1065,38 @@ public:
 class ConsoleUtils
 {
 private:
-    // Set to true once std::cin reaches EOF so game loops can exit gracefully
-    // without hanging when stdin is a redirected pipe from a test script.
+    // Set to true once cin reaches EOF so game loops can exit gracefully
+    // without hanging when stdin is redirected from a file or script.
     static bool inputClosed;
-
-    // Set to true during automated self-tests (--selftest) so screen clearing
-    // and interactive pauses do not erase test logs or block terminal execution.
-    static bool selfTestMode;
 
 public:
     // Clears the terminal screen (Windows: system("cls")).
-    // Called between game phases to keep the display tidy.
     static void clearScreen();
 
     // Prints prompt, reads one full line from stdin and returns it.
-    // Sets inputClosed = true if cin hits EOF (e.g. during automated testing).
-    static std::string readLine(const std::string& prompt);
+    // Sets inputClosed = true if cin hits EOF.
+    static string readLine(const string& prompt);
 
     // Repeatedly calls readLine until the user types an integer in [minVal, maxVal].
-    // Throws nothing -- invalid input is caught internally and re-prompted.
-    // Returns when isInputClosed() becomes true (stops blocking pipe-driven tests).
-    static int readIntInRange(const std::string& prompt, int minVal, int maxVal);
+    // Invalid input is caught internally and re-prompted.
+    static int readIntInRange(const string& prompt, int minVal, int maxVal);
 
     // Prompts for y/Y/n/N and loops until a valid answer is given or EOF is reached.
     // Returns true for y/Y, false for n/N or EOF.
-    static bool readYesNo(const std::string& prompt);
+    static bool readYesNo(const string& prompt);
 
-    // Returns true once std::cin has reached EOF.
-    // Game loops check this flag to avoid blocking on a closed pipe.
+    // Returns true once cin has reached EOF.
     static bool isInputClosed();
-
-    // Configures automated self-test mode to bypass blocking waits
-    static void setSelfTestMode(bool enabled);
-    static bool isSelfTestMode();
 };
 
 
 // ============================================================
-// SECTION 10 -- GAME ENGINE SINGLETON (Commit 8, Modules 2 & 12)
+// SECTION 10 -- GAME ENGINE SINGLETON
 // GameEngine owns the full lifetime of a single game session.
 // Singleton pattern ensures only one engine exists at a time and
 // that the destructor always runs in a predictable order.
 //
-// RELATIONSHIP LEGEND (documented per Module 3):
+// RELATIONSHIP LEGEND :
 //   COMPOSITION  : engine owns and destroys these members
 //   ASSOCIATION  : engine holds a pointer it does not delete
 // ============================================================
@@ -1164,9 +1152,6 @@ private:
     // 0-based column identifying the culprit in this round (0=Cook ... 6=Child)
     int culpritColumn;
 
-    // -1 means pick at random; 0-6 means use that column (set by --culprit flag)
-    int forcedCulpritColumn;
-
     // Clue profiles loaded from clue.txt (one entry per suspect column)
     ClueProfile profiles[DataLoader::ROLE_COUNT];
 
@@ -1198,13 +1183,13 @@ private:
     // Interactive UI handler for [2] Interview a Person
     void handleInterviewPerson();
 
-    // Interactive UI handler for [4] Form a Word (Commit 10)
+    // Interactive UI handler for [4] Form a Word 
     void handleFormWord();
 
-    // Interactive UI handler for [5] Accuse a Suspect (Commit 10)
+    // Interactive UI handler for [5] Accuse a Suspect 
     void handleAccuse();
 
-    // Formatted reveal banner shown when both words are solved (Commit 10)
+    // Formatted reveal banner shown when both words are solved 
     void printBothWordsSolvedMessage();
 
     // Renders the Rules screen using live RulesConfig values and static MIN_CREDIBILITY constants
@@ -1217,7 +1202,7 @@ private:
     void showLeaderboard();
 
     // Prompts for the detective's name and enforces validation rules
-    std::string askDetectiveName();
+    string askDetectiveName();
 
 public:
     // Maximum allowed characters in a detective name before rejection
@@ -1239,93 +1224,49 @@ public:
     // Top-level entry point: shows title + scenario, then loops on the main menu.
     void run();
 
-    // Sets up one complete game round: loads data, picks a culprit, builds cast,
-    // cottage, scrabble board and detective, then prints the round-start message.
-    void beginRound(const std::string& detectiveName);
+    // Sets up one complete game round: loads data, picks a random culprit,
+    // builds the cast, cottage, scrabble board and detective.
+    void beginRound(const string& detectiveName);
 
-    // Forces the culprit to a specific one-based column (1=Cook ... 7=Child).
-    // Throws InvalidInputException for values outside [1, 7].
-    void setForcedCulprit(int oneToSeven);
-
-    // ------------------------------------------------------------------
-    // Exploration engine methods (Module 13 & 14, Commit 9)
-    // Pure engine logic with zero console I/O, callable directly by automated tests.
-    // ------------------------------------------------------------------
-
-    // Visits a mansion location (1 to 7). First visit collects clue, places it on
-    // Scrabble board, and consumes 1 turn. Repeated visit returns existing clue,
-    // does not re-place, and applies a wrong step penalty (1 turn, -5 credibility).
+    // Visits a mansion location (1-7). First visit gives a clue tile and costs
+    // one turn. Visiting again wastes a turn and costs credibility.
     Clue doVisit(int locationNumber);
 
-    // Interviews a household person (1 to 8). If detective credibility is below the
-    // character's minimum credibility, applies wrong step penalty (1 turn, -5 cred)
-    // and throws InterviewRestrictedException. First interview collects clue, places
-    // it on Scrabble, and consumes 1 turn. Repeated interview returns clue, does not
-    // re-place, and applies a wrong step penalty.
+    // Interviews a person (1-8). Checks credibility threshold first.
+    // First interview gives a clue tile. Repeating wastes a turn and costs credibility.
     Clue doInterview(int characterNumber);
 
-    // Applies a wrong step: adds 1 turn and reduces credibility by the magnitude of
-    // rules.wrongTurnPenalty (-5 -> 5 points deducted, clamped at 0).
+    // Deducts one turn and reduces credibility by the wrong-step penalty.
     void applyWrongStep();
 
-    // Evaluates game-ending conditions. In Commit 9, checks LOSE condition:
-    // credibility <= 0 OR turns used >= rules.maxTurns. Calls finishGame(false)
-    // if lost and returns true; returns false if game continues.
+    // Checks whether the game is over (credibility zero or turns exhausted).
+    // Calls finishGame(false) and returns true if lost; returns false if still playing.
     bool evaluateEndConditions();
 
-    // Ends game, displays result banner, reveals culprit, records score in ScoreBoard,
-    // waits for Enter, clears screen, and resets state to GameState::Menu.
+    // Shows the WIN or LOSE banner, records the score, and returns to the menu.
     void finishGame(bool won);
 
-    // Returns whether the specified character (1 to 8) has been interviewed.
+    // Returns true if the given character (1-8) has already been interviewed.
     bool isCharacterInterviewed(int characterNumber) const;
 
-    // ------------------------------------------------------------------
-    // Investigation solving & accusation methods (Module 14, Commit 10)
-    // ------------------------------------------------------------------
+    // Tries to verify a typed word against the secret word for a row.
+    // Costs one turn; wrong word costs credibility; correct word marks the row solved.
+    void doFormWord(WordRow row, const string& typedWord);
 
-    // Attempts to form and verify a word row (Word1 or Word2).
-    // Pre-checks: throws InvalidInputException if row is already solved;
-    // throws WordIncompleteException if all row letters are not placed.
-    // Consumes 1 turn. If typedWord does not match, deducts wrongWordPenalty
-    // (-10 cred) and rethrows InvalidWordException. If correct, records uppercase
-    // word in detective, and if both rows are solved, merges racks into combinedClue
-    // and prints culprit reveal text.
-    void doFormWord(WordRow row, const std::string& typedWord);
-
-    // Accuses a suspect (1 to 7). Throws InvalidPositionException if out of range.
-    // Consumes 1 turn. If correct, sets state to GameState::Won and returns true.
-    // If wrong, deducts wrongTurnPenalty (-5 cred) and returns false.
+    // Accuses suspect 1-7. Correct accusation sets state to Won. Wrong accusation
+    // costs credibility. Returns true on a correct accusation, false otherwise.
     bool doAccuse(int suspectNumber);
 
-    // Returns pointer to suspect 1 to 7 in cast array (validated via isSuspect()).
-    // Throws InvalidPositionException if suspectNumber is not in [1, 7].
+    // Returns a pointer to suspect 1-7. Throws if the number is out of range.
     Character* getSuspect(int suspectNumber) const;
 
-    // ------------------------------------------------------------------
-    // Static utility functions (also used by ST-08 self-tests)
-    // ------------------------------------------------------------------
+    // Validates and cleans a raw detective name typed by the player.
+    // Throws InvalidInputException on empty, too long, pipe char, or control chars.
+    static string sanitiseName(const string& raw, char spaceReplacement);
 
-    // Trims the raw name, rejects empty / too long / pipe char / control chars,
-    // and replaces internal spaces with spaceReplacement ('_' or '.').
-    // Throws InvalidInputException on any violation.
-    static std::string sanitiseName(const std::string& raw, char spaceReplacement);
-
-    // Attempts to load rules from path; on FileNotFoundException or FileCorruptException
-    // fills usedDefaults = true and returns RulesConfig::defaultRules() instead.
-    static RulesConfig loadRulesOrDefaults(const std::string& path, bool& usedDefaults);
-
-    // ------------------------------------------------------------------
-    // Read-only getters (safe for use in self-tests without coupling)
-    // ------------------------------------------------------------------
-    int               getCulpritColumn()  const;
-    const Character*  getCharacter(int i) const; // 0-based, throws on out-of-range
-    const Scrabble&   getScrabble()       const;
-    const Cottage&    getCottage()        const;
-    const Detective&  getDetective()      const;
-    Detective&        getDetective();
-    const RulesConfig& getRules()         const;
-    const TileRack&   getCombinedClue()   const;
+    // Loads rules from the given path. Falls back to safe defaults if the file
+    // is missing or corrupt, and sets usedDefaults = true in that case.
+    static RulesConfig loadRulesOrDefaults(const string& path, bool& usedDefaults);
 };
 
 
