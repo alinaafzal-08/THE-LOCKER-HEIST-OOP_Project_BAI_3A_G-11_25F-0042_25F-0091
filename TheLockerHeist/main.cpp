@@ -29,14 +29,14 @@ int main()
         // Fatal data error: a required file is missing or corrupt.
         // Print the message and exit with code 1 so the caller knows
         // something went wrong.
-        cout << "Fatal error: " << ex.getMessage() << "\n";
+        cout << CLR_ERROR << "Fatal error: " << ex.getMessage() << CLR_RESET << "\n";
         GameEngine::destroyInstance();
         return 1;
     }
     catch (...)
     {
         // Safety net for any unexpected exception type.
-        cout << "Unexpected error. Please restart the game.\n";
+        cout << CLR_ERROR << "Unexpected error. Please restart the game." << CLR_RESET << "\n";
         GameEngine::destroyInstance();
         return 1;
     }

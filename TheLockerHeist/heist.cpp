@@ -1175,7 +1175,7 @@ void ScoreBoard::displayAll(ostream& out) const
     string heading;
     if (!getline(file, heading))
     {
-        out << "No games recorded yet.\n";
+        out << CLR_WARN << "No games recorded yet." << CLR_RESET << "\n";
         return;
     }
 
@@ -1246,7 +1246,7 @@ void ScoreBoard::displayAll(ostream& out) const
 
     if (rows.isEmpty())
     {
-        out << "No games recorded yet.\n";
+        out << CLR_WARN << "No games recorded yet." << CLR_RESET << "\n";
         return;
     }
 
@@ -1296,6 +1296,7 @@ void ScoreBoard::displayAll(ostream& out) const
         return res;
     };
 
+    out << CLR_HEADING;
     printBorder();
     out << "| " << padRight("Detective", widthDet)
         << " | " << padRight("Result", widthRes)
@@ -1305,11 +1306,13 @@ void ScoreBoard::displayAll(ostream& out) const
         << " | " << padRight("Date", widthDat)
         << " |\n";
     printBorder();
+    out << CLR_RESET;
 
     for (int i = 0; i < rows.getSize(); ++i)
     {
-        out << "| " << padRight(rows[i].detective, widthDet)
-            << " | " << padRight(rows[i].result, widthRes)
+        string resultColor = (rows[i].result == "WIN") ? CLR_SUCCESS : CLR_ERROR;
+        out << "| " << CLR_INFO << padRight(rows[i].detective, widthDet) << CLR_RESET
+            << " | " << resultColor << padRight(rows[i].result, widthRes) << CLR_RESET
             << " | " << padRight(rows[i].credibility, widthCrd)
             << " | " << padRight(rows[i].turnsLeft, widthTrn)
             << " | " << padRight(rows[i].culprit, widthCul)
@@ -1317,7 +1320,9 @@ void ScoreBoard::displayAll(ostream& out) const
             << " |\n";
     }
 
+    out << CLR_HEADING;
     printBorder();
+    out << CLR_RESET;
 }
 
 
@@ -1586,10 +1591,10 @@ TileRack& Detective::getRack(WordRow row)
 
 void Detective::displayRacks(ostream& out) const
 {
-    out << "Rack 1 (Locations): ";
+    out << CLR_INFO << "Rack 1 (Locations): " << CLR_RESET;
     locationRack.display(out);
     out << "\n";
-    out << "Rack 2 (People): ";
+    out << CLR_INFO << "Rack 2 (People): " << CLR_RESET;
     characterRack.display(out);
     out << "\n";
 }
@@ -2456,18 +2461,18 @@ void TileRack::display(ostream& out) const
 {
     if (isEmpty())
     {
-        out << "Rack: (empty)";
+        out << CLR_WARN << "Rack: (empty)" << CLR_RESET;
         return;
     }
     out << "Rack: ";
     for (int i = 0; i < tiles.getSize(); ++i)
     {
-        out << "[" << tiles[i].tileLetter << "@" << positions[i];
+        out << CLR_SUCCESS << "[" << tiles[i].tileLetter << "@" << positions[i];
         if (tiles[i].filled)
         {
             out << "*";
         }
-        out << "] ";
+        out << "]" << CLR_RESET << " ";
     }
 }
 
@@ -3072,12 +3077,12 @@ void Scrabble::verifyWord(WordRow row, const string& typedWord) const
 
 void Scrabble::display(ostream& out) const
 {
-    out << "Word 1: ";
+    out << CLR_INFO << "Word 1: " << CLR_RESET;
     for (int i = 0; i < rowLength[0]; ++i)
     {
         if (rows[0][i].filled)
         {
-            out << "[" << rows[0][i].tileLetter << "] ";
+            out << CLR_SUCCESS << "[" << rows[0][i].tileLetter << "]" << CLR_RESET << " ";
         }
         else
         {
@@ -3086,15 +3091,15 @@ void Scrabble::display(ostream& out) const
     }
     if (isRowComplete(WordRow::Word1))
     {
-        out << "COMPLETE";
+        out << CLR_SUCCESS << "COMPLETE" << CLR_RESET;
     }
 
-    out << "\nWord 2: ";
+    out << "\n" << CLR_INFO << "Word 2: " << CLR_RESET;
     for (int i = 0; i < rowLength[1]; ++i)
     {
         if (rows[1][i].filled)
         {
-            out << "[" << rows[1][i].tileLetter << "] ";
+            out << CLR_SUCCESS << "[" << rows[1][i].tileLetter << "]" << CLR_RESET << " ";
         }
         else
         {
@@ -3103,7 +3108,7 @@ void Scrabble::display(ostream& out) const
     }
     if (isRowComplete(WordRow::Word2))
     {
-        out << "COMPLETE";
+        out << CLR_SUCCESS << "COMPLETE" << CLR_RESET;
     }
     out << "\n";
 }
@@ -3414,8 +3419,12 @@ void Cottage::displayLocations(ostream& out) const
 {
     for (int i = 1; i <= locations.getSize(); ++i)
     {
-        out << "[" << i << "] " << getLocationName(i) << " - "
-            << (isLocationSearched(i) ? "Searched" : "NOT Searched") << "\n";
+        bool searched = isLocationSearched(i);
+        out << CLR_MENU << "[" << i << "] " << CLR_RESET
+            << getLocationName(i) << " - "
+            << (searched ? (CLR_SUCCESS + "Searched" + CLR_RESET)
+                         : (CLR_INFO + "NOT Searched" + CLR_RESET))
+            << "\n";
     }
 }
 
@@ -3436,7 +3445,15 @@ bool ConsoleUtils::inputClosed = false;
 // clearScreen() calls the Windows system command to wipe the terminal.
 void ConsoleUtils::clearScreen()
 {
+    cout << flush;
     system("cls");
+}
+
+// pauseScreen() waits for a key press so the user can read messages before clearing.
+void ConsoleUtils::pauseScreen()
+{
+    cout << flush;
+    system("pause");
 }
 
 // readLine() shows a prompt then reads one full line using getline.
@@ -3482,16 +3499,16 @@ int ConsoleUtils::readIntInRange(const string& prompt, int minVal, int maxVal)
             int value = StringUtils::parseInt(raw);
             if (value < minVal || value > maxVal)
             {
-                cout << "  Please enter a number between " << minVal
-                          << " and " << maxVal << ".\n";
+                cout << CLR_ERROR << "  Please enter a number between " << minVal
+                     << " and " << maxVal << "." << CLR_RESET << "\n";
                 continue;
             }
             return value;
         }
         catch (const InvalidInputException&)
         {
-            cout << "  Invalid input. Please enter a number between "
-                      << minVal << " and " << maxVal << ".\n";
+            cout << CLR_ERROR << "  Invalid input. Please enter a number between "
+                 << minVal << " and " << maxVal << "." << CLR_RESET << "\n";
         }
     }
 }
@@ -3521,7 +3538,7 @@ bool ConsoleUtils::readYesNo(const string& prompt)
             if (ch == 'n' || ch == 'N') { return false; }
         }
 
-        cout << "  Please type y or n.\n";
+        cout << CLR_ERROR << "  Please type y or n." << CLR_RESET << "\n";
     }
 }
 
@@ -3701,7 +3718,8 @@ void GameEngine::beginRound(const string& detectiveName)
     rules = loadRulesOrDefaults(DataLoader::FILE_RULES, usedDefaults);
     if (usedDefaults)
     {
-        cout << "\n  [WARNING] rules.txt could not be loaded -- using default rules.\n\n";
+        cout << "\n  " << CLR_WARN << "[WARNING] rules.txt could not be loaded -- using default rules."
+             << CLR_RESET << "\n\n";
     }
 
     // 2. Load clue profiles, locations and characters from their data files.
@@ -3762,11 +3780,11 @@ void GameEngine::beginRound(const string& detectiveName)
     state = GameState::Playing;
 
     // 10. Confirm the round has started without revealing the culprit's identity.
-    cout << "\n";
+    cout << "\n" << CLR_SUCCESS;
     cout << "+============================================================+\n";
     cout << "|   A culprit has been secretly chosen. The game begins!     |\n";
     cout << "+============================================================+\n";
-    cout << "\n";
+    cout << CLR_RESET << "\n";
 }
 
 // askDetectiveName() handles the full name-input loop for the New Game flow.
@@ -3785,7 +3803,7 @@ string GameEngine::askDetectiveName()
         string trimmed = StringUtils::trim(raw);
         if (trimmed.empty())
         {
-            cout << "  Name cannot be empty. Please try again.\n";
+            cout << CLR_ERROR << "  Name cannot be empty. Please try again." << CLR_RESET << "\n";
             continue;
         }
 
@@ -3802,18 +3820,18 @@ string GameEngine::askDetectiveName()
 
         if (hasPipe)
         {
-            cout << "  Name must not contain '|'. Please try again.\n";
+            cout << CLR_ERROR << "  Name must not contain '|'. Please try again." << CLR_RESET << "\n";
             continue;
         }
         if (hasControl)
         {
-            cout << "  Name must not contain control characters. Please try again.\n";
+            cout << CLR_ERROR << "  Name must not contain control characters. Please try again." << CLR_RESET << "\n";
             continue;
         }
         if (hasTooLong)
         {
-            cout << "  Name must be at most " << MAX_DETECTIVE_NAME_LEN
-                      << " characters. Please try again.\n";
+            cout << CLR_ERROR << "  Name must be at most " << MAX_DETECTIVE_NAME_LEN
+                 << " characters. Please try again." << CLR_RESET << "\n";
             continue;
         }
 
@@ -3826,9 +3844,9 @@ string GameEngine::askDetectiveName()
 
         if (hasSpaces)
         {
-            cout << "  Your name contains spaces. Replace with underscore or dot?\n";
-            cout << "    [1] Underscore (_)\n";
-            cout << "    [2] Dot (.)\n";
+            cout << CLR_INFO << "  Your name contains spaces. Replace with underscore or dot?" << CLR_RESET << "\n";
+            cout << CLR_MENU << "    [1] Underscore (_)\n";
+            cout << "    [2] Dot (.)" << CLR_RESET << "\n";
             int sepChoice = ConsoleUtils::readIntInRange("  Choice: ", 1, 2);
             if (ConsoleUtils::isInputClosed()) { return "Detective"; }
 
@@ -3845,26 +3863,37 @@ string GameEngine::askDetectiveName()
 // If the file is missing it prints a brief inline message instead of throwing.
 void GameEngine::showAbout()
 {
+    ConsoleUtils::clearScreen();
     cout << "\n";
     try
     {
         string text = DataLoader::loadAboutText(DataLoader::FILE_ABOUT);
-        cout << text << "\n";
+        cout << CLR_INFO << text << CLR_RESET << "\n";
     }
     catch (const FileNotFoundException&)
     {
-        cout << "  About file not found.\n\n";
+        cout << CLR_ERROR << "  About file not found." << CLR_RESET << "\n\n";
     }
+    ConsoleUtils::pauseScreen();
+    ConsoleUtils::clearScreen();
 }
 
 // showLeaderboard() displays the persistent score table.
 // File exceptions are caught and reported so the player can continue playing.
 void GameEngine::showLeaderboard()
 {
-    cout << "\n";
+    ConsoleUtils::clearScreen();
+    cout << "\n" << CLR_HEADING;
+    cout << "+============================================================+\n";
+    cout << "|                      LEADERBOARD                           |\n";
+    cout << "+============================================================+\n";
+    cout << CLR_RESET << "\n";
+
     if (scoreBoard == nullptr)
     {
-        cout << "  Leaderboard not available.\n\n";
+        cout << CLR_ERROR << "  Leaderboard not available." << CLR_RESET << "\n\n";
+        ConsoleUtils::pauseScreen();
+        ConsoleUtils::clearScreen();
         return;
     }
 
@@ -3874,12 +3903,16 @@ void GameEngine::showLeaderboard()
     }
     catch (const FileNotFoundException& ex)
     {
-        cout << "  [NOTE] " << ex.getMessage() << " -- no scores recorded yet.\n\n";
+        cout << CLR_WARN << "  [NOTE] " << ex.getMessage() << " -- no scores recorded yet." << CLR_RESET << "\n\n";
     }
     catch (const FileCorruptException& ex)
     {
-        cout << "  [WARNING] Scoreboard file is corrupt: " << ex.getMessage() << "\n\n";
+        cout << CLR_ERROR << "  [WARNING] Scoreboard file is corrupt: " << ex.getMessage() << CLR_RESET << "\n\n";
     }
+
+    cout << "\n";
+    ConsoleUtils::pauseScreen();
+    ConsoleUtils::clearScreen();
 }
 
 // showRules() prints all rule parameters from the loaded RulesConfig together
@@ -3887,26 +3920,28 @@ void GameEngine::showLeaderboard()
 // constants on each class so there is never a discrepancy between code and display.
 void GameEngine::showRules()
 {
-    cout << "\n";
+    ConsoleUtils::clearScreen();
+    cout << "\n" << CLR_HEADING;
     cout << "+============================================================+\n";
     cout << "|                      GAME RULES                            |\n";
     cout << "+============================================================+\n";
+    cout << CLR_RESET << "\n";
+    cout << CLR_INFO << "  Max turns allowed   : " << CLR_RESET << rules.maxTurns << "\n";
+    cout << CLR_INFO << "  Starting credibility: " << CLR_RESET << rules.startingCredibility << "\n";
+    cout << CLR_INFO << "  Wrong turn penalty  : " << CLR_ERROR << (rules.wrongTurnPenalty * -1) << " credibility points" << CLR_RESET << "\n";
+    cout << CLR_INFO << "  Wrong word penalty  : " << CLR_ERROR << (rules.wrongWordPenalty  * -1) << " credibility points" << CLR_RESET << "\n";
+    cout << CLR_INFO << "  Win condition       : " << CLR_SUCCESS << rules.winCondition << CLR_RESET << "\n";
+    cout << CLR_INFO << "  Lose condition      : " << CLR_ERROR << rules.loseCondition << CLR_RESET << "\n";
     cout << "\n";
-    cout << "  Max turns allowed  : " << rules.maxTurns << "\n";
-    cout << "  Starting credibility: " << rules.startingCredibility << "\n";
-    cout << "  Wrong turn penalty : " << (rules.wrongTurnPenalty * -1) << " credibility points\n";
-    cout << "  Wrong word penalty : " << (rules.wrongWordPenalty  * -1) << " credibility points\n";
-    cout << "  Win condition      : " << rules.winCondition  << "\n";
-    cout << "  Lose condition     : " << rules.loseCondition << "\n";
+    cout << CLR_HEADING << "  Interview credibility thresholds:" << CLR_RESET << "\n";
+    cout << CLR_MENU << "    Victim (Mr. Leonardo)  : " << CLR_RESET << Victim::MIN_CREDIBILITY_INTERVIEW  << "\n";
+    cout << CLR_MENU << "    Partner (Ms./Mr.)      : " << CLR_RESET << Partner::MIN_CREDIBILITY_INTERVIEW << "\n";
+    cout << CLR_MENU << "    Personal Assistant     : " << CLR_RESET << PA::MIN_CREDIBILITY_INTERVIEW      << "\n";
+    cout << CLR_MENU << "    Child (Ms. Celine)     : " << CLR_RESET << Child::MIN_CREDIBILITY_INTERVIEW   << "\n";
+    cout << CLR_MENU << "    House Help (Cook/Guard/Servant): " << CLR_SUCCESS << "no minimum" << CLR_RESET << "\n";
     cout << "\n";
-    cout << "  Interview credibility thresholds:\n";
-    cout << "    Victim (Mr. Leonardo)  : " << Victim::MIN_CREDIBILITY_INTERVIEW  << "\n";
-    cout << "    Partner (Ms./Mr.)      : " << Partner::MIN_CREDIBILITY_INTERVIEW << "\n";
-    cout << "    Personal Assistant     : " << PA::MIN_CREDIBILITY_INTERVIEW      << "\n";
-    cout << "    Child (Ms. Celine)     : " << Child::MIN_CREDIBILITY_INTERVIEW   << "\n";
-    cout << "    House Help (Cook/Guard/Servant): no minimum\n";
-    cout << "\n";
-    ConsoleUtils::readLine("  Press Enter to continue...");
+    ConsoleUtils::pauseScreen();
+    ConsoleUtils::clearScreen();
 }
 
 // runInGameLoop() is the active-investigation loop for the active investigation.
@@ -3919,30 +3954,34 @@ void GameEngine::runInGameLoop()
 {
     while (state == GameState::Playing && !ConsoleUtils::isInputClosed())
     {
+        ConsoleUtils::clearScreen();
+
         int turnNumber = detective.getTurnsUsed() + 1;
 
-        cout << "\n";
+        cout << "\n" << CLR_HEADING;
         cout << "--- TURN " << turnNumber << " ---\n";
         cout << "------------------------------------------------------------\n";
-        cout << "  Credibility: " << detective.getCredibility()
-                  << "  |  Turns used: " << detective.getTurnsUsed() << "\n";
-        cout << "------------------------------------------------------------\n";
+        cout << CLR_INFO << "  Credibility: " << detective.getCredibility()
+             << "  |  Turns used: " << detective.getTurnsUsed() << "\n";
+        cout << CLR_HEADING;
+        cout << "------------------------------------------------------------\n" << CLR_RESET;
 
         // Show the detective's collected clue racks
         detective.displayRacks(cout);
 
         // Show the crossword board
-        cout << "\n  Scrabble Board:\n";
+        cout << "\n" << CLR_HEADING << "  Scrabble Board:" << CLR_RESET << "\n";
         scrabble.display(cout);
 
         // Show available investigation actions
-        cout << "\n  What would you like to do?\n";
+        cout << "\n" << CLR_HEADING << "  What would you like to do?" << CLR_RESET << "\n";
+        cout << CLR_MENU;
         cout << "    [1] Visit a Location\n";
         cout << "    [2] Interview a Person\n";
         cout << "    [3] View Scrabble Board\n";
         cout << "    [4] Form a Word\n";
         cout << "    [5] Accuse a Suspect\n";
-        cout << "    [6] Quit to main menu\n";
+        cout << "    [6] Quit to main menu\n" << CLR_RESET;
 
         int choice = 0;
         try
@@ -3951,7 +3990,8 @@ void GameEngine::runInGameLoop()
         }
         catch (const InvalidInputException& ex)
         {
-            cout << "  " << ex.getMessage() << "\n";
+            cout << CLR_ERROR << "  " << ex.getMessage() << CLR_RESET << "\n";
+            ConsoleUtils::pauseScreen();
             continue;
         }
 
@@ -3969,8 +4009,9 @@ void GameEngine::runInGameLoop()
 
             case 3:
                 // Re-display the board on explicit player request (free - no turn)
-                cout << "\n  Current Scrabble Board:\n";
+                cout << "\n" << CLR_HEADING << "  Current Scrabble Board:" << CLR_RESET << "\n";
                 scrabble.display(cout);
+                ConsoleUtils::pauseScreen();
                 break;
 
             case 4:
@@ -3992,7 +4033,8 @@ void GameEngine::runInGameLoop()
             }
 
             default:
-                cout << "  That option is not available. Use [1] to [6].\n";
+                cout << CLR_ERROR << "  That option is not available. Use [1] to [6]." << CLR_RESET << "\n";
+                ConsoleUtils::pauseScreen();
                 break;
         }
     }
@@ -4002,10 +4044,11 @@ void GameEngine::runInGameLoop()
 // then hand control to the in-game loop.
 void GameEngine::handleNewGame()
 {
-    cout << "\n";
+    ConsoleUtils::clearScreen();
+    cout << "\n" << CLR_HEADING;
     cout << "+============================================================+\n";
     cout << "|                      NEW GAME                              |\n";
-    cout << "+============================================================+\n";
+    cout << "+============================================================+\n" << CLR_RESET;
 
     // Collect and validate the detective's name
     string detName = askDetectiveName();
@@ -4015,6 +4058,9 @@ void GameEngine::handleNewGame()
     // Set up the round -- this may throw GameException on data file errors
     beginRound(detName);
 
+    // Pause so the player can read the round-start message before Turn 1 clears the screen
+    ConsoleUtils::pauseScreen();
+
     // Enter the investigation loop
     runInGameLoop();
 }
@@ -4022,31 +4068,35 @@ void GameEngine::handleNewGame()
 // showMainMenu() prints the five menu options.
 void GameEngine::showMainMenu()
 {
-    cout << "\n";
+    cout << "\n" << CLR_HEADING;
     cout << "+============================================================+\n";
     cout << "|                      MAIN MENU                             |\n";
-    cout << "+============================================================+\n";
+    cout << "+============================================================+\n" << CLR_RESET;
+    cout << CLR_MENU;
     cout << "    [1] New Game\n";
     cout << "    [2] View Leaderboard\n";
     cout << "    [3] About\n";
     cout << "    [4] Rules\n";
-    cout << "    [5] Exit\n";
+    cout << "    [5] Exit\n" << CLR_RESET;
 }
 
 // run() is the top-level program loop.  It shows the title + scenario text
 // once, then cycles through the main menu until the player chooses Exit.
 void GameEngine::run()
 {
+    ConsoleUtils::clearScreen();
+
     // Title and scenario banner shown once per program run
-    cout << "\n";
+    cout << "\n" << CLR_HEADING;
     cout << "+============================================================+\n";
     cout << "|              THE LOCKER HEIST                              |\n";
     cout << "+============================================================+\n";
-    cout << "\n";
+    cout << CLR_RESET << "\n";
+    cout << CLR_INFO;
     cout << "  A priceless artefact has been stolen from the mansion of\n";
     cout << "  Mr. Leonardo. Seven suspects live under the same roof.\n";
     cout << "  Only one of them is the culprit -- and you must find out who.\n";
-    cout << "\n";
+    cout << CLR_RESET << "\n";
 
     state = GameState::Menu;
 
@@ -4087,7 +4137,9 @@ void GameEngine::run()
 
                 case MenuChoice::Exit:
                     state = GameState::Exit;
-                    cout << "\n  Thank you for playing The Locker Heist. Goodbye!\n\n";
+                    cout << "\n" << CLR_SUCCESS
+                         << "  Thank you for playing The Locker Heist. Goodbye!"
+                         << CLR_RESET << "\n\n";
                     break;
             }
         }
@@ -4109,7 +4161,10 @@ void GameEngine::run()
         catch (const GameException& ex)
         {
             // Non-fatal recoverable exceptions are handled gracefully at menu level
-            cout << "\n  [Error] " << ex.getCategory() << ": " << ex.getMessage() << "\n";
+            cout << "\n" << CLR_ERROR << "  [Error] " << ex.getCategory() << ": "
+                 << ex.getMessage() << CLR_RESET << "\n";
+            ConsoleUtils::pauseScreen();
+            ConsoleUtils::clearScreen();
             state = GameState::Menu;
         }
     }
@@ -4245,7 +4300,8 @@ void GameEngine::finishGame(bool won)
         }
     }
 
-    cout << "\n";
+    string boxColor = won ? CLR_SUCCESS : CLR_ERROR;
+    cout << "\n" << boxColor;
     cout << "+============================================================+\n";
     cout << "|  " << resultLine;
     int pad = 58 - static_cast<int>(resultLine.size());
@@ -4253,10 +4309,12 @@ void GameEngine::finishGame(bool won)
     for (int i = 0; i < pad; ++i) { cout << " "; }
     cout << "|\n";
     cout << "+============================================================+\n";
-    cout << "\n";
-    cout << "  Final credibility: " << detective.getCredibility()
-              << " || Turns used: " << detective.getTurnsUsed()
-              << " || Culprit: " << culpritRole << " " << culpritName << "\n\n";
+    cout << CLR_RESET << "\n";
+    cout << CLR_INFO
+         << "  Final credibility: " << detective.getCredibility()
+         << " || Turns used: " << detective.getTurnsUsed()
+         << " || Culprit: " << culpritRole << " " << culpritName
+         << CLR_RESET << "\n\n";
 
     // Record match to ScoreBoard (associated)
     if (scoreBoard != nullptr)
@@ -4276,15 +4334,15 @@ void GameEngine::finishGame(bool won)
         }
         catch (const GameException& ex)
         {
-            cout << "  [Warning] Could not record score: " << ex.getMessage() << "\n\n";
+            cout << CLR_WARN << "  [Warning] Could not record score: " << ex.getMessage() << CLR_RESET << "\n\n";
         }
         catch (...)
         {
-            cout << "  [Warning] Could not record score.\n\n";
+            cout << CLR_WARN << "  [Warning] Could not record score." << CLR_RESET << "\n\n";
         }
     }
 
-    ConsoleUtils::readLine("  Press Enter to return to main menu...");
+    ConsoleUtils::pauseScreen();
     ConsoleUtils::clearScreen();
     state = GameState::Menu;
 }
@@ -4306,12 +4364,13 @@ void GameEngine::handleVisitLocation()
 {
     while (state == GameState::Playing && !ConsoleUtils::isInputClosed())
     {
-        cout << "\n";
+        ConsoleUtils::clearScreen();
+        cout << "\n" << CLR_HEADING;
         cout << "+============================================================+\n";
         cout << "|                   COTTAGE LOCATIONS                        |\n";
-        cout << "+============================================================+\n";
+        cout << "+============================================================+\n" << CLR_RESET;
         cottage.displayLocations(cout);
-        cout << "  [0] Back to game menu\n";
+        cout << CLR_MENU << "[0] Back to game menu" << CLR_RESET << "\n";
 
         int locChoice = ConsoleUtils::readIntInRange("\n  Select a location to visit (0 to 7): ", 0, 7);
 
@@ -4347,15 +4406,24 @@ void GameEngine::handleVisitLocation()
         // Execute visit action
         Clue clue = doVisit(locChoice);
 
-        cout << "\n  Letter " << clue.clueLetter << " collected at position "
-                  << clue.cluePosition << " of Word 1.\n";
+        string msgColor = alreadySearched ? CLR_WARN : CLR_SUCCESS;
+        cout << "\n" << msgColor << "  Letter " << clue.clueLetter << " collected at position "
+             << clue.cluePosition << " of Word 1." << CLR_RESET << "\n";
         if (!alreadySearched)
         {
-            cout << "  Letter has been placed.\n";
+            cout << CLR_SUCCESS << "  Letter has been placed." << CLR_RESET << "\n";
+        }
+        else
+        {
+            cout << CLR_ERROR << "  Repeat search penalty applied (" << rules.wrongTurnPenalty
+                 << " credibility, 1 turn)." << CLR_RESET << "\n";
         }
 
-        // Return to game menu and check end conditions
-        evaluateEndConditions();
+        // Pause before returning to game menu (unless game already ended and paused)
+        if (!evaluateEndConditions())
+        {
+            ConsoleUtils::pauseScreen();
+        }
         return;
     }
 }
@@ -4367,18 +4435,20 @@ void GameEngine::handleInterviewPerson()
 {
     while (state == GameState::Playing && !ConsoleUtils::isInputClosed())
     {
-        cout << "\n";
+        ConsoleUtils::clearScreen();
+        cout << "\n" << CLR_HEADING;
         cout << "+============================================================+\n";
         cout << "|                 PEOPLE OF THE HOUSEHOLD                    |\n";
-        cout << "+============================================================+\n";
+        cout << "+============================================================+\n" << CLR_RESET;
         for (int i = 0; i < CAST_SIZE; ++i)
         {
             string nameFormatted = StringUtils::formatPersonName(cast[i]->getName());
+            string statusColor = interviewed[i] ? CLR_SUCCESS : CLR_INFO;
             string status = interviewed[i] ? "Interviewed" : "NOT Interviewed";
-            cout << "  [" << (i + 1) << "] " << nameFormatted
-                      << " (" << cast[i]->getRole() << ") - " << status << "\n";
+            cout << CLR_MENU << "  [" << (i + 1) << "] " << CLR_RESET << nameFormatted
+                 << " (" << cast[i]->getRole() << ") - " << statusColor << status << CLR_RESET << "\n";
         }
-        cout << "  [0] Back to game menu\n";
+        cout << CLR_MENU << "  [0] Back to game menu" << CLR_RESET << "\n";
 
         int personChoice = ConsoleUtils::readIntInRange("\n  Select a person to interview (0 to 8): ", 0, 8);
 
@@ -4417,20 +4487,29 @@ void GameEngine::handleInterviewPerson()
         {
             Clue clue = doInterview(personChoice);
 
-            cout << "\n  Letter " << clue.clueLetter << " collected at position "
-                      << clue.cluePosition << " of Word 2.\n";
+            string msgColor = alreadyInterviewed ? CLR_WARN : CLR_SUCCESS;
+            cout << "\n" << msgColor << "  Letter " << clue.clueLetter << " collected at position "
+                 << clue.cluePosition << " of Word 2." << CLR_RESET << "\n";
             if (!alreadyInterviewed)
             {
-                cout << "  Letter has been placed.\n";
+                cout << CLR_SUCCESS << "  Letter has been placed." << CLR_RESET << "\n";
+            }
+            else
+            {
+                cout << CLR_ERROR << "  Repeat interview penalty applied (" << rules.wrongTurnPenalty
+                     << " credibility, 1 turn)." << CLR_RESET << "\n";
             }
         }
         catch (const InterviewRestrictedException& ex)
         {
-            cout << "\n  [Interview Refused] " << ex.getMessage() << "\n";
+            cout << "\n" << CLR_ERROR << "  [Interview Refused] " << ex.getMessage() << CLR_RESET << "\n";
         }
 
-        // Return to game menu and check end conditions
-        evaluateEndConditions();
+        // Pause before returning to game menu (unless game already ended and paused)
+        if (!evaluateEndConditions())
+        {
+            ConsoleUtils::pauseScreen();
+        }
         return;
     }
 }
@@ -4560,10 +4639,10 @@ void GameEngine::printBothWordsSolvedMessage()
         }
     }
 
-    cout << "\n";
+    cout << "\n" << CLR_INFO;
     cout << "  Both words solved: " << w1 << " + " << w2 << " = "
-              << culpritNat << " -> " << culpritRole << " is Culprit!\n";
-    cout << "  Combined clue: " << combinedClue.getClueText() << "\n\n";
+         << culpritNat << " -> " << culpritRole << " is Culprit!\n";
+    cout << CLR_SUCCESS << "  Combined clue: " << combinedClue.getClueText() << CLR_RESET << "\n\n";
 }
 
 // handleFormWord() displays the interactive word-solving interface.
@@ -4576,21 +4655,26 @@ void GameEngine::handleFormWord()
 {
     while (state == GameState::Playing && !ConsoleUtils::isInputClosed())
     {
-        cout << "\n";
+        ConsoleUtils::clearScreen();
+        cout << "\n" << CLR_HEADING;
         cout << "+============================================================+\n";
         cout << "|                       FORM A WORD                          |\n";
-        cout << "+============================================================+\n";
-        cout << "  Current Scrabble Board:\n";
+        cout << "+============================================================+\n" << CLR_RESET;
+        cout << CLR_HEADING << "  Current Scrabble Board:" << CLR_RESET << "\n";
         scrabble.display(cout);
         cout << "\n";
-        cout << "  Word 1 Status: "
-                  << (detective.isRowSolved(WordRow::Word1) ? ("SOLVED (" + detective.getSolvedWord(WordRow::Word1) + ")") : "Unsolved") << "\n";
-        cout << "  Word 2 Status: "
-                  << (detective.isRowSolved(WordRow::Word2) ? ("SOLVED (" + detective.getSolvedWord(WordRow::Word2) + ")") : "Unsolved") << "\n";
-        cout << "\n";
+        cout << CLR_INFO << "  Word 1 Status: " << CLR_RESET
+             << (detective.isRowSolved(WordRow::Word1)
+                 ? (CLR_SUCCESS + "SOLVED (" + detective.getSolvedWord(WordRow::Word1) + ")" + CLR_RESET)
+                 : (CLR_WARN + "Unsolved" + CLR_RESET)) << "\n";
+        cout << CLR_INFO << "  Word 2 Status: " << CLR_RESET
+             << (detective.isRowSolved(WordRow::Word2)
+                 ? (CLR_SUCCESS + "SOLVED (" + detective.getSolvedWord(WordRow::Word2) + ")" + CLR_RESET)
+                 : (CLR_WARN + "Unsolved" + CLR_RESET)) << "\n";
+        cout << "\n" << CLR_MENU;
         cout << "  [1] Form Word 1 (Location word - 7 letters)\n";
         cout << "  [2] Form Word 2 (Characters word - 8 letters)\n";
-        cout << "  [0] Back to game menu\n";
+        cout << "  [0] Back to game menu" << CLR_RESET << "\n";
 
         int rowChoice = ConsoleUtils::readIntInRange("\n  Select a word row to form (0, 1, 2): ", 0, 2);
         if (ConsoleUtils::isInputClosed() || rowChoice == 0)
@@ -4603,14 +4687,17 @@ void GameEngine::handleFormWord()
 
         if (detective.isRowSolved(row))
         {
-            cout << "\n  [" << rowLabel << " is already solved!] You have already solved this word as \""
-                      << detective.getSolvedWord(row) << "\".\n";
+            cout << "\n" << CLR_WARN << "  [" << rowLabel << " is already solved!] You have already solved this word as \""
+                 << detective.getSolvedWord(row) << "\"." << CLR_RESET << "\n";
+            ConsoleUtils::pauseScreen();
             return;
         }
 
         if (!scrabble.isRowComplete(row))
         {
-            cout << "\n  [Word Incomplete] " << rowLabel << " is not complete yet! Collect all letters first.\n";
+            cout << "\n" << CLR_ERROR << "  [Word Incomplete] " << rowLabel
+                 << " is not complete yet! Collect all letters first." << CLR_RESET << "\n";
+            ConsoleUtils::pauseScreen();
             return;
         }
 
@@ -4623,27 +4710,31 @@ void GameEngine::handleFormWord()
         string trimmed = StringUtils::trim(typedWord);
         if (trimmed.empty())
         {
-            cout << "  Input cannot be empty.\n";
+            cout << CLR_ERROR << "  Input cannot be empty." << CLR_RESET << "\n";
+            ConsoleUtils::pauseScreen();
             return;
         }
 
         try
         {
             doFormWord(row, trimmed);
-            cout << "\n  CORRECT! " << rowLabel << " has been solved as \""
-                      << detective.getSolvedWord(row) << "\"!\n";
+            cout << "\n" << CLR_SUCCESS << "  CORRECT! " << rowLabel << " has been solved as \""
+                 << detective.getSolvedWord(row) << "\"!" << CLR_RESET << "\n";
         }
         catch (const InvalidWordException& ex)
         {
-            cout << "\n  INCORRECT! " << ex.getMessage() << " (" << rules.wrongWordPenalty
-                      << " credibility, 1 turn)\n";
+            cout << "\n" << CLR_ERROR << "  INCORRECT! " << ex.getMessage() << " (" << rules.wrongWordPenalty
+                 << " credibility, 1 turn)" << CLR_RESET << "\n";
         }
         catch (const GameException& ex)
         {
-            cout << "\n  [Error] " << ex.getMessage() << "\n";
+            cout << "\n" << CLR_ERROR << "  [Error] " << ex.getMessage() << CLR_RESET << "\n";
         }
 
-        evaluateEndConditions();
+        if (!evaluateEndConditions())
+        {
+            ConsoleUtils::pauseScreen();
+        }
         return;
     }
 }
@@ -4656,21 +4747,24 @@ void GameEngine::handleAccuse()
 {
     while (state == GameState::Playing && !ConsoleUtils::isInputClosed())
     {
-        cout << "\n";
+        ConsoleUtils::clearScreen();
+        cout << "\n" << CLR_HEADING;
         cout << "+============================================================+\n";
         cout << "|                     ACCUSE A SUSPECT                       |\n";
-        cout << "+============================================================+\n";
+        cout << "+============================================================+\n" << CLR_RESET;
         int sNum = 1;
         for (int i = 0; i < CAST_SIZE; ++i)
         {
             if (cast[i] != nullptr && cast[i]->isSuspect())
             {
-                cout << "  [" << sNum << "] " << StringUtils::formatPersonName(cast[i]->getName())
-                          << " (" << cast[i]->getRole() << ") - " << cast[i]->getNationality() << "\n";
+                cout << CLR_MENU << "  [" << sNum << "] " << CLR_RESET
+                     << StringUtils::formatPersonName(cast[i]->getName())
+                     << CLR_INFO << " (" << cast[i]->getRole() << ")" << CLR_RESET
+                     << " - " << cast[i]->getNationality() << "\n";
                 ++sNum;
             }
         }
-        cout << "  [0] Back to game menu\n";
+        cout << CLR_MENU << "  [0] Back to game menu" << CLR_RESET << "\n";
 
         int choice = ConsoleUtils::readIntInRange("\n  Select suspect to accuse (0 to 7): ", 0, DataLoader::ROLE_COUNT);
         if (ConsoleUtils::isInputClosed() || choice == 0)
@@ -4693,15 +4787,18 @@ void GameEngine::handleAccuse()
         bool won = doAccuse(choice);
         if (won)
         {
-            cout << "\n  CORRECT! " << personName << " is indeed the culprit!\n";
+            cout << "\n" << CLR_SUCCESS << "  CORRECT! " << personName << " is indeed the culprit!" << CLR_RESET << "\n";
         }
         else
         {
-            cout << "\n  WRONG! " << personName << " is innocent! (" << rules.wrongTurnPenalty
-                      << " credibility, 1 turn)\n";
+            cout << "\n" << CLR_ERROR << "  WRONG! " << personName << " is innocent! (" << rules.wrongTurnPenalty
+                 << " credibility, 1 turn)" << CLR_RESET << "\n";
         }
 
-        evaluateEndConditions();
+        if (!evaluateEndConditions())
+        {
+            ConsoleUtils::pauseScreen();
+        }
         return;
     }
 }
