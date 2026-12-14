@@ -5,12 +5,31 @@
 // All game logic lives in heist.h / heist.cpp.
 // ============================================================
 
+// Enable ANSI escape colours (\033) on the Windows Console window
+#define WIN32_LEAN_AND_MEAN
+#define NOMINMAX
+#include <windows.h>
+#ifndef ENABLE_VIRTUAL_TERMINAL_PROCESSING
+#define ENABLE_VIRTUAL_TERMINAL_PROCESSING 0x0004
+#endif
+
 #include "heist.h"
 
 // main() is the only entry point. It owns the ScoreBoard lifetime
 // and catches any fatal GameException that the engine cannot recover from.
 int main()
 {
+    // Turn on ANSI colour support for Windows Console (cmd / VS Console)
+    HANDLE hConsole = GetStdHandle(STD_OUTPUT_HANDLE);
+    if (hConsole != INVALID_HANDLE_VALUE)
+    {
+        DWORD consoleMode = 0;
+        if (GetConsoleMode(hConsole, &consoleMode))
+        {
+            SetConsoleMode(hConsole, consoleMode | ENABLE_VIRTUAL_TERMINAL_PROCESSING);
+        }
+    }
+
     // ScoreBoard lives on the stack in main() so its destructor runs
     // automatically when main() returns. The engine holds a pointer to it
     // but never deletes it (association, not composition).
@@ -29,14 +48,14 @@ int main()
         // Fatal data error: a required file is missing or corrupt.
         // Print the message and exit with code 1 so the caller knows
         // something went wrong.
-        cout << CLR_ERROR << "Fatal error: " << ex.getMessage() << CLR_RESET << "\n";
+        cout << COL_RED << "Fatal error: " << ex.getMessage() << COL_RESET << "\n";
         GameEngine::destroyInstance();
         return 1;
     }
     catch (...)
     {
         // Safety net for any unexpected exception type.
-        cout << CLR_ERROR << "Unexpected error. Please restart the game." << CLR_RESET << "\n";
+        cout << COL_RED << "Unexpected error. Please restart the game." << COL_RESET << "\n";
         GameEngine::destroyInstance();
         return 1;
     }

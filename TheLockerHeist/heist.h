@@ -14,14 +14,15 @@
 // where the manual permits convenient notation.
 using namespace std;
 
-// Simple ANSI escape codes for console colours (no external libraries required)
-const string CLR_RESET   = "\033[0m";    // Reset back to default console colour
-const string CLR_HEADING = "\033[1;36m"; // Bold Cyan: headings and box banners
-const string CLR_MENU    = "\033[33m";   // Yellow: menu choices and options
-const string CLR_SUCCESS = "\033[1;32m"; // Bold Green: success messages, clues, and WIN
-const string CLR_ERROR   = "\033[1;31m"; // Bold Red: error messages, penalties, and LOSE
-const string CLR_INFO    = "\033[1;35m"; // Bold Magenta: important info and game stats
-const string CLR_WARN    = "\033[1;33m"; // Bold Yellow: warnings and notices
+// Simple ANSI escape codes for bright, visible console colours
+const string COL_RESET   = "\033[0m";    // Reset to default colour
+const string COL_RED     = "\033[91m";   // Bright Red     - errors, penalties, LOSE
+const string COL_GREEN   = "\033[92m";   // Bright Green   - success, clues, WIN
+const string COL_YELLOW  = "\033[93m";   // Bright Yellow  - menus, warnings, highlights
+const string COL_BLUE    = "\033[94m";   // Bright Blue    - accents
+const string COL_MAGENTA = "\033[95m";   // Bright Magenta - important stats & reveals
+const string COL_CYAN    = "\033[96m";   // Bright Cyan    - headings & banners
+const string COL_WHITE   = "\033[97m";   // Bright White   - crisp readable text
 
 // Forward declaration so Character and board classes can declare
 // GameEngine as a friend without a circular include.
@@ -1081,9 +1082,6 @@ private:
 public:
     // Clears the terminal screen (Windows: system("cls")).
     static void clearScreen();
-
-    // Pauses the console (Windows: system("pause")) so the user can read messages.
-    static void pauseScreen();
 
     // Prints prompt, reads one full line from stdin and returns it.
     // Sets inputClosed = true if cin hits EOF.

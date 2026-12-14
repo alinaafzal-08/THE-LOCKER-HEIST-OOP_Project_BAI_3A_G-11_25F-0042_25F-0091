@@ -4,11 +4,9 @@
 
   Developed By  :  Alina Afzal  |  25F-0042
                    Samreen Kousar  |  25F-0091
+                   Taha Ahmad - 23F3040
 
   Course        :  CL1004 Object Oriented Programming
-  Section       :  BAI - A
-  Semester      :  Fall 2026
-  Lab Instructor:  Sir Mozeb Ahmad Khan
 
 +------------------------------------------------------------+
 |                    ABOUT THE GAME                          |
